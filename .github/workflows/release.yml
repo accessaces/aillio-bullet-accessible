@@ -1,0 +1,68 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-build.txt
+      - name: Build Windows executable
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name BulletR2Accessible-Windows --add-data "web;web" --hidden-import libusb_package --collect-all libusb_package desktop_app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BulletR2Accessible-Windows
+          path: dist/BulletR2Accessible-Windows.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-build.txt
+      - name: Build macOS app bundle
+        run: |
+          pyinstaller --noconfirm --clean --windowed --name BulletR2Accessible --add-data "web:web" --hidden-import libusb_package --collect-all libusb_package desktop_app.py
+          ditto -c -k --sequesterRsrc --keepParent "dist/BulletR2Accessible.app" "dist/BulletR2Accessible-macOS.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BulletR2Accessible-macOS
+          path: dist/BulletR2Accessible-macOS.zip
+
+  release:
+    needs: [build-windows, build-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/BulletR2Accessible-Windows/BulletR2Accessible-Windows.exe
+            artifacts/BulletR2Accessible-macOS/BulletR2Accessible-macOS.zip
+            share/bullet-r2-accessible-prototype.html
+          generate_release_notes: true

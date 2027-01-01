@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00449e">
+  <title>Aillio Bullet R2 Accessible Controller (Offline Prototype)</title>
+  <style>
+:root {
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+  --text: #111111;
+  --muted: #3d3d3d;
+  --border: #333333;
+  --primary: #00449e;
+  --primary-text: #ffffff;
+  --danger: #b00020;
+  --danger-text: #ffffff;
+  --focus: #ff8c00;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  font-size: 1.05rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--primary);
+  color: var(--primary-text);
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+  outline: 3px solid var(--focus);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.top-bar {
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.top-bar h1 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.5rem;
+}
+
+.status-summary {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 1rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border: 2px solid var(--primary);
+  border-radius: 4px;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--bg);
+}
+
+.top-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.card {
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.card h2 {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+  font-size: 1.3rem;
+}
+
+.card h3 {
+  margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.65rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary);
+}
+
+.btn-secondary {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: var(--surface);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--danger-text);
+  border-color: var(--danger);
+}
+
+.btn-large {
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.125rem;
+}
+
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.readout-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.readout-item dt {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.readout-item dd {
+  margin: 0.2rem 0 0 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.prs-row {
+  margin-bottom: 1rem;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.control-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.stepper-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.stepper-row .btn {
+  flex: 1 1 auto;
+}
+
+.stepper-input {
+  width: 90px;
+  min-width: 90px;
+  min-height: 48px;
+  padding: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.select-control,
+input[type="text"] {
+  min-height: 48px;
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.select-control,
+#input-temp-alert {
+  width: 100%;
+}
+
+.milestone-buttons,
+.log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.milestone-buttons .btn,
+.log-actions .btn {
+  flex: 1 1 160px;
+}
+
+.milestone-list,
+.shortcut-list {
+  margin: 0.5rem 0 0 0;
+  padding-left: 1.25rem;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.setting-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.checkbox-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.5rem;
+}
+
+.checkbox-field input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main controls</a>
+
+  <!-- Dedicated screen reader live regions for confirmations and alerts -->
+  <div id="live-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="alert-announcer" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <header class="top-bar">
+    <div class="top-bar-title">
+      <h1>Bullet R2 Accessible</h1>
+      <p class="status-summary">
+        <span id="mode-badge" class="badge">Offline Prototype Simulator</span>
+        <span class="sep" aria-hidden="true">|</span>
+        <span>Stage: <strong id="stage-label">Off (Idle)</strong></span>
+        <span class="sep" aria-hidden="true">|</span>
+        <span>Timer: <strong id="roast-timer">00:00</strong></span>
+      </p>
+    </div>
+
+    <section aria-labelledby="heading-quick-actions">
+      <h2 id="heading-quick-actions" class="sr-only">Quick Status and Actions</h2>
+      <div class="top-bar-actions">
+        <button type="button" id="btn-speak-status" class="btn btn-primary">
+          Current Status (C)
+        </button>
+        <button type="button" id="btn-announce-bean" class="btn btn-secondary">
+          Bean Temp (B)
+        </button>
+        <button type="button" id="btn-announce-outer" class="btn btn-secondary">
+          Outer / Drum Temp (O)
+        </button>
+        <button type="button" id="btn-unit-toggle" class="btn btn-secondary" role="switch" aria-checked="true" aria-label="Use Celsius">
+          Celsius (°C)
+        </button>
+        <button type="button" id="btn-emergency-cool" class="btn btn-danger">
+          Stop / Emergency Cool (Shift+X)
+        </button>
+      </div>
+    </section>
+  </header>
+
+  <main id="main-content">
+    <section aria-labelledby="heading-readouts" class="card">
+      <h2 id="heading-readouts">Live Readouts</h2>
+      <dl class="readout-grid">
+        <div class="readout-item">
+          <dt>Bean Temp</dt>
+          <dd id="val-bean-temp">--</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Outer / Drum Temp (IBTS)</dt>
+          <dd id="val-drum-temp">--</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Rate of Rise</dt>
+          <dd id="val-ror">--</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Power</dt>
+          <dd id="val-power">P0</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Fan</dt>
+          <dd id="val-fan">F1</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Drum Speed</dt>
+          <dd id="val-drum">D5</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="heading-controls" class="card">
+      <h2 id="heading-controls">Roaster Controls</h2>
+
+      <div class="prs-row">
+        <h3 id="heading-stage-control" class="sr-only">Stage Control (PRS)</h3>
+        <button type="button" id="btn-prs" class="btn btn-primary btn-large">
+          PRS / Next Stage: Start Preheat (N)
+        </button>
+      </div>
+
+      <div class="control-group">
+        <h3 id="label-preheat">Preheat Target (<span id="preheat-unit-label">°C</span>)</h3>
+        <div class="stepper-row">
+          <button type="button" id="btn-preheat-up" class="btn btn-secondary">
+            Preheat Up +5°
+          </button>
+          <input
+            type="text"
+            inputmode="numeric"
+            id="input-preheat"
+            class="stepper-input"
+            role="spinbutton"
+            aria-labelledby="label-preheat"
+            aria-valuemin="150"
+            aria-valuemax="250"
+            aria-valuenow="200"
+            aria-valuetext="200 degrees Celsius"
+            value="200"
+          >
+          <button type="button" id="btn-preheat-down" class="btn btn-secondary">
+            Preheat Down -5°
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <h3 id="label-power">Power (0 to 14)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-power-up" class="btn btn-secondary" aria-label="Power Up">
+              Power + (Q)
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-power"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-power"
+              aria-valuemin="0"
+              aria-valuemax="14"
+              aria-valuenow="0"
+              aria-valuetext="Power 0"
+              value="0"
+            >
+            <button type="button" id="btn-power-down" class="btn btn-secondary" aria-label="Power Down">
+              Power - (A)
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3 id="label-fan">Fan (1 to 12)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-fan-up" class="btn btn-secondary" aria-label="Fan Up">
+              Fan + (W)
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-fan"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-fan"
+              aria-valuemin="1"
+              aria-valuemax="12"
+              aria-valuenow="1"
+              aria-valuetext="Fan 1"
+              value="1"
+            >
+            <button type="button" id="btn-fan-down" class="btn btn-secondary" aria-label="Fan Down">
+              Fan - (S)
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3 id="label-drum">Drum Speed (1 to 9)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-drum-up" class="btn btn-secondary" aria-label="Drum Speed Up">
+              Drum + (E)
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-drum"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-drum"
+              aria-valuemin="1"
+              aria-valuemax="9"
+              aria-valuenow="5"
+              aria-valuetext="Drum 5"
+              value="5"
+            >
+            <button type="button" id="btn-drum-down" class="btn btn-secondary" aria-label="Drum Speed Down">
+              Drum - (D)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="heading-milestones" class="card">
+      <h2 id="heading-milestones">Roast Milestones</h2>
+      <h3>Mark a Milestone</h3>
+      <div class="milestone-buttons">
+        <button type="button" class="btn btn-secondary btn-milestone" data-event="Yellowing">
+          Yellowing (1)
+        </button>
+        <button type="button" class="btn btn-secondary btn-milestone" data-event="First Crack">
+          First Crack (2)
+        </button>
+        <button type="button" class="btn btn-secondary btn-milestone" data-event="Second Crack">
+          Second Crack (3)
+        </button>
+        <button type="button" id="btn-drop-cool" class="btn btn-primary">
+          Drop / Cool Beans
+        </button>
+      </div>
+
+      <h3>Recorded Events</h3>
+      <ol id="milestone-list" class="milestone-list">
+        <li>No milestones recorded yet.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="heading-speech" class="card">
+      <h2 id="heading-speech">Speech &amp; Audio Alerts</h2>
+      <div class="settings-grid">
+        <div class="setting-field">
+          <h3>Built-In Voice</h3>
+          <button type="button" id="btn-self-voice" class="btn btn-secondary" role="switch" aria-checked="false">
+            App Built-In Voice: Off
+          </button>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-autospeak">Auto-Announce Interval (0 = off, 10–120 sec)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-autospeak-up" class="btn btn-secondary">
+              Auto-Announce Up +10s
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-autospeak"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-autospeak"
+              aria-valuemin="0"
+              aria-valuemax="120"
+              aria-valuenow="0"
+              aria-valuetext="Off, 0 seconds"
+              value="0"
+            >
+            <button type="button" id="btn-autospeak-down" class="btn btn-secondary">
+              Auto-Announce Down -10s
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-verbosity">Status Readout Detail</h3>
+          <select id="select-verbosity" class="select-control" aria-labelledby="label-verbosity">
+            <option value="short" selected>Short (Bean temp, RoR, stage)</option>
+            <option value="detailed">Detailed (All temps, Power, Fan, Drum, timer)</option>
+          </select>
+        </div>
+
+        <div class="setting-field">
+          <h3>Audio Chimes</h3>
+          <button type="button" id="btn-audio-chimes" class="btn btn-secondary" role="switch" aria-checked="true">
+            Audio Chimes: On
+          </button>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-temp-alert">Custom Bean Temp Alert (<span id="alert-unit-label">°C</span>)</h3>
+          <input type="text" inputmode="numeric" id="input-temp-alert" aria-labelledby="label-temp-alert" placeholder="e.g. 196">
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="heading-log" class="card">
+      <h2 id="heading-log">Roast Log</h2>
+      <div class="log-actions">
+        <button type="button" id="btn-export-txt" class="btn btn-secondary">
+          Download Plain-Text Summary
+        </button>
+        <button type="button" id="btn-export-csv" class="btn btn-secondary">
+          Download CSV Log
+        </button>
+        <button type="button" id="btn-reset-sim" class="btn btn-secondary">
+          Reset Simulator
+        </button>
+      </div>
+    </section>
+
+    <section aria-labelledby="heading-shortcuts" class="card">
+      <h2 id="heading-shortcuts">Keyboard Shortcuts</h2>
+      <details>
+        <summary>Show all keyboard shortcuts</summary>
+        <ul class="shortcut-list">
+          <li><strong>C</strong>: Speak current status</li>
+          <li><strong>B</strong>: Announce Bean Temp</li>
+          <li><strong>O</strong>: Announce Outer / Drum Temp</li>
+          <li><strong>N</strong> or <strong>Space</strong> (when not on a button): PRS / Next Stage</li>
+          <li><strong>Q</strong> / <strong>A</strong>: Power up / down</li>
+          <li><strong>W</strong> / <strong>S</strong>: Fan up / down</li>
+          <li><strong>E</strong> / <strong>D</strong>: Drum speed up / down</li>
+          <li><strong>1</strong>: Mark Yellowing</li>
+          <li><strong>2</strong>: Mark First Crack</li>
+          <li><strong>3</strong>: Mark Second Crack</li>
+          <li><strong>Shift + X</strong>: Stop / Emergency Cool</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <script>
+"use strict";
+
+(function () {
+  const SELF_VOICE_STORAGE_KEY = "bullet_r2_self_voice";
+  const UNIT_STORAGE_KEY = "bullet_r2_unit";
+
+  let savedUnit = "C";
+  try {
+    const stored = window.localStorage.getItem(UNIT_STORAGE_KEY);
+    if (stored === "C" || stored === "F") savedUnit = stored;
+  } catch (_err) {
+    savedUnit = "C";
+  }
+
+  const STAGE_LABELS = {
+    OFF: "Off (Idle)",
+    PREHEATING: "Preheating",
+    CHARGE_READY: "Ready to Charge Beans",
+    ROASTING: "Roasting",
+    COOLING: "Cooling",
+  };
+
+  function cToF(tempC) {
+    return (tempC * 9.0) / 5.0 + 32.0;
+  }
+
+  function cPerMinToFPerMin(rorC) {
+    return (rorC * 9.0) / 5.0;
+  }
+
+  class BulletR2Simulator {
+    constructor() {
+      this.AMBIENT_C = 23.0;
+      this.reset();
+    }
+
+    reset() {
+      const now = performance.now() / 1000.0;
+      this.stage = "OFF";
+      this.power = 0;
+      this.fan = 1;
+      this.drum = 5;
+      this.preheatTargetC = 200.0;
+      this.beanTempC = this.AMBIENT_C;
+      this.drumTempC = this.AMBIENT_C;
+      this.rorCPerMin = 0.0;
+      this.roastStartTime = null;
+      this.stageStartTime = now;
+      this.lastTickTime = now;
+      this.lastSampleTime = 0.0;
+      this.milestones = [];
+      this.history = [];
+      this._tempWindow = [];
+      return { state: this.stateDict(now), message: "Simulator reset. Roaster is back to Idle." };
+    }
+
+    elapsedSeconds(now) {
+      if (this.roastStartTime === null) return 0.0;
+      return Math.max(0.0, now - this.roastStartTime);
+    }
+
+    tick() {
+      const now = performance.now() / 1000.0;
+      let dt = now - this.lastTickTime;
+      if (dt <= 0.0) return now;
+      dt = Math.min(dt, 5.0);
+      this.lastTickTime = now;
+
+      if (this.stage === "OFF") {
+        this.drumTempC += (this.AMBIENT_C - this.drumTempC) * Math.min(1.0, dt * 0.03);
+        this.beanTempC += (this.AMBIENT_C - this.beanTempC) * Math.min(1.0, dt * 0.03);
+        this.rorCPerMin = 0.0;
+      } else if (this.stage === "PREHEATING") {
+        const heatRate = 0.45 + this.power * 0.08;
+        const diff = this.preheatTargetC - this.drumTempC;
+        if (diff > 0) {
+          this.drumTempC += Math.min(diff, heatRate * dt);
+        } else {
+          this.drumTempC += Math.max(diff, -0.35 * dt);
+        }
+        this.beanTempC += (this.drumTempC - 8.0 - this.beanTempC) * Math.min(1.0, dt * 0.15);
+        this.rorCPerMin = 0.0;
+        if (this.drumTempC >= this.preheatTargetC - 0.5) {
+          this.drumTempC = this.preheatTargetC;
+          this.stage = "CHARGE_READY";
+          this.stageStartTime = now;
+        }
+      } else if (this.stage === "CHARGE_READY") {
+        this.drumTempC += (this.preheatTargetC - this.drumTempC) * Math.min(1.0, dt * 0.25);
+        this.beanTempC += (this.preheatTargetC - 6.0 - this.beanTempC) * Math.min(1.0, dt * 0.2);
+        this.rorCPerMin = 0.0;
+      } else if (this.stage === "ROASTING") {
+        const roastElapsed = now - this.stageStartTime;
+        if (roastElapsed < 75.0) {
+          const dropFactor = Math.max(0.0, 1.0 - roastElapsed / 75.0);
+          const targetTp = 82.0 + this.power * 1.1;
+          this.beanTempC += (targetTp - this.beanTempC) * Math.min(1.0, dt * (0.09 * dropFactor + 0.015));
+          this.drumTempC += (this.preheatTargetC - 22.0 - this.drumTempC) * Math.min(1.0, dt * 0.04);
+        } else {
+          const heatDrive = (this.power / 14.0) * 0.34;
+          const fanDrag = (this.fan / 12.0) * 0.13;
+          const tempCeilingDrag = Math.max(0.0, (this.beanTempC - 150.0) / 140.0) * 0.08;
+          let beanRatePerSec = Math.max(-0.15, heatDrive - fanDrag - tempCeilingDrag);
+          if (this.beanTempC >= 195.0 && this.beanTempC <= 204.0) {
+            beanRatePerSec *= 0.82;
+          }
+          this.beanTempC = Math.min(255.0, this.beanTempC + beanRatePerSec * dt);
+          const drumTarget = Math.max(this.beanTempC + 12.0, 180.0 + this.power * 5.2 - this.fan * 1.8);
+          this.drumTempC += (drumTarget - this.drumTempC) * Math.min(1.0, dt * 0.05);
+        }
+        this.updateRor(now);
+        this.recordSample(now);
+      } else if (this.stage === "COOLING") {
+        const coolRate = 0.35 + (this.fan / 12.0) * 1.25;
+        this.beanTempC = Math.max(this.AMBIENT_C, this.beanTempC - coolRate * dt);
+        this.drumTempC = Math.max(this.AMBIENT_C, this.drumTempC - coolRate * 0.65 * dt);
+        this.updateRor(now);
+        this.recordSample(now);
+      }
+      return now;
+    }
+
+    updateRor(now) {
+      this._tempWindow.push([now, this.beanTempC]);
+      const cutoff = now - 30.0;
+      while (this._tempWindow.length > 2 && this._tempWindow[0][0] < cutoff) {
+        this._tempWindow.shift();
+      }
+      if (this._tempWindow.length >= 2) {
+        const [t0, temp0] = this._tempWindow[0];
+        const [t1, temp1] = this._tempWindow[this._tempWindow.length - 1];
+        const span = t1 - t0;
+        if (span >= 2.0) {
+          this.rorCPerMin = ((temp1 - temp0) / span) * 60.0;
+          return;
+        }
+      }
+      this.rorCPerMin = 0.0;
+    }
+
+    recordSample(now) {
+      if (now - this.lastSampleTime < 1.0) return;
+      this.lastSampleTime = now;
+      this.history.push({
+        elapsed_seconds: this.elapsedSeconds(now),
+        stage: this.stage,
+        bean_temp_c: this.beanTempC,
+        drum_temp_c: this.drumTempC,
+        ror_c_per_min: this.rorCPerMin,
+        power: this.power,
+        fan: this.fan,
+        drum: this.drum,
+      });
+    }
+
+    stateDict(now) {
+      const elapsed = this.elapsedSeconds(now);
+      return {
+        mode: "simulator",
+        stage: this.stage,
+        stage_label: STAGE_LABELS[this.stage],
+        elapsed_seconds: Number(elapsed.toFixed(1)),
+        bean_temp_c: Number(this.beanTempC.toFixed(1)),
+        bean_temp_f: Number(cToF(this.beanTempC).toFixed(1)),
+        drum_temp_c: Number(this.drumTempC.toFixed(1)),
+        drum_temp_f: Number(cToF(this.drumTempC).toFixed(1)),
+        ror_c_per_min: Number(this.rorCPerMin.toFixed(1)),
+        ror_f_per_min: Number(cPerMinToFPerMin(this.rorCPerMin).toFixed(1)),
+        preheat_target_c: Number(this.preheatTargetC.toFixed(1)),
+        preheat_target_f: Number(cToF(this.preheatTargetC).toFixed(1)),
+        power: this.power,
+        fan: this.fan,
+        drum: this.drum,
+        milestones: this.milestones.map((m) => ({
+          name: m.name,
+          elapsed_seconds: Number(m.elapsed_seconds.toFixed(1)),
+          bean_temp_c: Number(m.bean_temp_c.toFixed(1)),
+          bean_temp_f: Number(cToF(m.bean_temp_c).toFixed(1)),
+          drum_temp_c: Number(m.drum_temp_c.toFixed(1)),
+          drum_temp_f: Number(cToF(m.drum_temp_c).toFixed(1)),
+          stage: m.stage,
+        })),
+      };
+    }
+
+    getState() {
+      const now = this.tick();
+      return this.stateDict(now);
+    }
+
+    prs(unit) {
+      const now = this.tick();
+      let msg = "";
+      if (this.stage === "OFF") {
+        this.stage = "PREHEATING";
+        this.stageStartTime = now;
+        if (this.power === 0) this.power = 9;
+        this.fan = Math.max(1, this.fan);
+        this.drum = Math.max(5, this.drum);
+        msg = unit === "F"
+          ? `Preheating started toward ${Math.round(cToF(this.preheatTargetC))} degrees Fahrenheit.`
+          : `Preheating started toward ${Math.round(this.preheatTargetC)} degrees Celsius.`;
+      } else if (this.stage === "PREHEATING" || this.stage === "CHARGE_READY") {
+        this.stage = "ROASTING";
+        this.stageStartTime = now;
+        this.roastStartTime = now;
+        this._tempWindow = [];
+        this.history = [];
+        this.milestones = [];
+        if (this.power === 0) this.power = 10;
+        this.fan = Math.max(2, this.fan);
+        this.milestones.push({
+          name: "Charge (Roast Started)",
+          elapsed_seconds: 0.0,
+          bean_temp_c: this.beanTempC,
+          drum_temp_c: this.drumTempC,
+          stage: this.stage,
+        });
+        msg = `Roasting started. Power ${this.power}, Fan ${this.fan}, Drum ${this.drum}.`;
+      } else if (this.stage === "ROASTING") {
+        this.stage = "COOLING";
+        this.stageStartTime = now;
+        this.power = 0;
+        this.fan = 12;
+        this.drum = 9;
+        const elapsed = this.elapsedSeconds(now);
+        this.milestones.push({
+          name: "Drop / Cooling Started",
+          elapsed_seconds: elapsed,
+          bean_temp_c: this.beanTempC,
+          drum_temp_c: this.drumTempC,
+          stage: this.stage,
+        });
+        msg = "Beans dropped. Cooling started with Power 0, Fan 12, Drum 9.";
+      } else {
+        this.stage = "OFF";
+        this.stageStartTime = now;
+        this.power = 0;
+        this.fan = 1;
+        msg = "Cooling stopped. Roaster is now Off.";
+      }
+      return { state: this.stateDict(now), message: msg };
+    }
+
+    setPower(value) {
+      const now = this.tick();
+      const clamped = Math.max(0, Math.min(14, Math.round(value)));
+      this.power = clamped;
+      return { state: this.stateDict(now), message: `Power set to P${clamped}.` };
+    }
+
+    setFan(value) {
+      const now = this.tick();
+      const clamped = Math.max(1, Math.min(12, Math.round(value)));
+      this.fan = clamped;
+      return { state: this.stateDict(now), message: `Fan set to F${clamped}.` };
+    }
+
+    setDrum(value) {
+      const now = this.tick();
+      const clamped = Math.max(1, Math.min(9, Math.round(value)));
+      this.drum = clamped;
+      return { state: this.stateDict(now), message: `Drum speed set to D${clamped}.` };
+    }
+
+    setPreheat(targetC, unit) {
+      const now = this.tick();
+      const clamped = Math.max(150.0, Math.min(250.0, Number(targetC)));
+      this.preheatTargetC = Number(clamped.toFixed(1));
+      const msg = unit === "F"
+        ? `Preheat target set to ${Math.round(cToF(this.preheatTargetC))} degrees Fahrenheit.`
+        : `Preheat target set to ${Math.round(this.preheatTargetC)} degrees Celsius.`;
+      return { state: this.stateDict(now), message: msg };
+    }
+
+    markEvent(name, unit) {
+      const now = this.tick();
+      const cleanName = String(name || "Milestone").trim().slice(0, 60);
+      const elapsed = this.elapsedSeconds(now);
+      this.milestones.push({
+        name: cleanName,
+        elapsed_seconds: elapsed,
+        bean_temp_c: this.beanTempC,
+        drum_temp_c: this.drumTempC,
+        stage: this.stage,
+      });
+      const mins = Math.floor(elapsed / 60);
+      const secs = Math.floor(elapsed % 60);
+      const tempText = unit === "F"
+        ? `${Math.round(cToF(this.beanTempC))} degrees Fahrenheit`
+        : `${this.beanTempC.toFixed(1)} degrees Celsius`;
+      return {
+        state: this.stateDict(now),
+        message: `Marked ${cleanName} at ${mins} minutes ${secs} seconds, Bean Temp ${tempText}.`,
+      };
+    }
+
+    emergencyCool() {
+      const now = this.tick();
+      const elapsed = this.elapsedSeconds(now);
+      this.stage = "COOLING";
+      this.stageStartTime = now;
+      this.power = 0;
+      this.fan = 12;
+      this.drum = 9;
+      this.milestones.push({
+        name: "Emergency Cool",
+        elapsed_seconds: elapsed,
+        bean_temp_c: this.beanTempC,
+        drum_temp_c: this.drumTempC,
+        stage: this.stage,
+      });
+      return {
+        state: this.stateDict(now),
+        message: "Emergency cool activated. Power set to 0, Fan set to 12, Drum set to 9.",
+      };
+    }
+
+    exportText() {
+      const now = this.tick();
+      const lines = [
+        "Aillio Bullet R2 Accessible — Roast Log Summary",
+        "Mode: Offline Prototype Simulator",
+        `Current Stage: ${STAGE_LABELS[this.stage]}`,
+        `Current Bean Temp: ${this.beanTempC.toFixed(1)} C (${cToF(this.beanTempC).toFixed(1)} F)`,
+        `Current Outer / Drum Temp: ${this.drumTempC.toFixed(1)} C (${cToF(this.drumTempC).toFixed(1)} F)`,
+        `Preheat Target: ${this.preheatTargetC.toFixed(1)} C (${cToF(this.preheatTargetC).toFixed(1)} F)`,
+        "",
+        "Milestones:",
+      ];
+      if (this.milestones.length === 0) {
+        lines.push("  (No milestones recorded yet)");
+      } else {
+        this.milestones.forEach((m) => {
+          const mins = Math.floor(m.elapsed_seconds / 60);
+          const secs = Math.floor(m.elapsed_seconds % 60);
+          lines.push(
+            `  - ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} | ${m.name} | Bean ${m.bean_temp_c.toFixed(1)} C (${cToF(m.bean_temp_c).toFixed(1)} F)`
+          );
+        });
+      }
+      lines.push("");
+      lines.push(`Recorded telemetry samples: ${this.history.length} (ticked at ${now.toFixed(0)}s)`);
+      return lines.join("\n") + "\n";
+    }
+
+    exportCsv() {
+      this.tick();
+      const rows = [
+        [
+          "elapsed_seconds",
+          "stage",
+          "bean_temp_c",
+          "bean_temp_f",
+          "drum_temp_c",
+          "drum_temp_f",
+          "ror_c_per_min",
+          "ror_f_per_min",
+          "power",
+          "fan",
+          "drum",
+        ].join(","),
+      ];
+      this.history.forEach((s) => {
+        rows.push(
+          [
+            s.elapsed_seconds.toFixed(1),
+            s.stage,
+            s.bean_temp_c.toFixed(1),
+            cToF(s.bean_temp_c).toFixed(1),
+            s.drum_temp_c.toFixed(1),
+            cToF(s.drum_temp_c).toFixed(1),
+            s.ror_c_per_min.toFixed(1),
+            cPerMinToFPerMin(s.ror_c_per_min).toFixed(1),
+            s.power,
+            s.fan,
+            s.drum,
+          ].join(",")
+        );
+      });
+      return rows.join("\n") + "\n";
+    }
+  }
+
+  const sim = new BulletR2Simulator();
+
+  const state = {
+    unit: savedUnit,
+    selfVoiceEnabled: false,
+    audioChimesEnabled: true,
+    latest: null,
+    lastStage: null,
+    customAlertTriggered: false,
+    autoSpeakTimer: null,
+    announceToggle: false,
+  };
+
+  const el = {
+    liveAnnouncer: document.getElementById("live-announcer"),
+    alertAnnouncer: document.getElementById("alert-announcer"),
+    modeBadge: document.getElementById("mode-badge"),
+    stageLabel: document.getElementById("stage-label"),
+    roastTimer: document.getElementById("roast-timer"),
+    valBeanTemp: document.getElementById("val-bean-temp"),
+    valDrumTemp: document.getElementById("val-drum-temp"),
+    valRor: document.getElementById("val-ror"),
+    valPower: document.getElementById("val-power"),
+    valFan: document.getElementById("val-fan"),
+    valDrum: document.getElementById("val-drum"),
+    preheatUnitLabel: document.getElementById("preheat-unit-label"),
+    btnPrs: document.getElementById("btn-prs"),
+    btnSpeakStatus: document.getElementById("btn-speak-status"),
+    btnAnnounceBean: document.getElementById("btn-announce-bean"),
+    btnAnnounceOuter: document.getElementById("btn-announce-outer"),
+    btnUnitToggle: document.getElementById("btn-unit-toggle"),
+    btnEmergencyCool: document.getElementById("btn-emergency-cool"),
+    btnPreheatDown: document.getElementById("btn-preheat-down"),
+    btnPreheatUp: document.getElementById("btn-preheat-up"),
+    inputPreheat: document.getElementById("input-preheat"),
+    btnPowerDown: document.getElementById("btn-power-down"),
+    btnPowerUp: document.getElementById("btn-power-up"),
+    inputPower: document.getElementById("input-power"),
+    btnFanDown: document.getElementById("btn-fan-down"),
+    btnFanUp: document.getElementById("btn-fan-up"),
+    inputFan: document.getElementById("input-fan"),
+    btnDrumDown: document.getElementById("btn-drum-down"),
+    btnDrumUp: document.getElementById("btn-drum-up"),
+    inputDrum: document.getElementById("input-drum"),
+    btnDropCool: document.getElementById("btn-drop-cool"),
+    milestoneList: document.getElementById("milestone-list"),
+    btnSelfVoice: document.getElementById("btn-self-voice"),
+    btnAutospeakUp: document.getElementById("btn-autospeak-up"),
+    inputAutospeak: document.getElementById("input-autospeak"),
+    btnAutospeakDown: document.getElementById("btn-autospeak-down"),
+    selectVerbosity: document.getElementById("select-verbosity"),
+    btnAudioChimes: document.getElementById("btn-audio-chimes"),
+    inputTempAlert: document.getElementById("input-temp-alert"),
+    alertUnitLabel: document.getElementById("alert-unit-label"),
+    btnExportTxt: document.getElementById("btn-export-txt"),
+    btnExportCsv: document.getElementById("btn-export-csv"),
+    btnResetSim: document.getElementById("btn-reset-sim"),
+  };
+
+  function applyUnitUI() {
+    const isC = state.unit === "C";
+    el.btnUnitToggle.setAttribute("aria-checked", String(isC));
+    el.btnUnitToggle.textContent = isC ? "Celsius (°C)" : "Fahrenheit (°F)";
+    el.alertUnitLabel.textContent = isC ? "°C" : "°F";
+    el.preheatUnitLabel.textContent = isC ? "°C" : "°F";
+    el.inputTempAlert.placeholder = isC ? "e.g. 196" : "e.g. 385";
+  }
+
+  applyUnitUI();
+
+  function applySelfVoiceUI() {
+    el.btnSelfVoice.setAttribute("aria-checked", String(state.selfVoiceEnabled));
+    el.btnSelfVoice.textContent = state.selfVoiceEnabled
+      ? "App Built-In Voice: On"
+      : "App Built-In Voice: Off";
+  }
+
+  function applyAudioChimesUI() {
+    el.btnAudioChimes.setAttribute("aria-checked", String(state.audioChimesEnabled));
+    el.btnAudioChimes.textContent = state.audioChimesEnabled
+      ? "Audio Chimes: On"
+      : "Audio Chimes: Off";
+  }
+
+  try {
+    state.selfVoiceEnabled = window.localStorage.getItem(SELF_VOICE_STORAGE_KEY) === "true";
+  } catch (_err) {
+    state.selfVoiceEnabled = false;
+  }
+
+  applySelfVoiceUI();
+  applyAudioChimesUI();
+
+  el.btnSelfVoice.addEventListener("click", () => {
+    state.selfVoiceEnabled = !state.selfVoiceEnabled;
+    try {
+      window.localStorage.setItem(SELF_VOICE_STORAGE_KEY, String(state.selfVoiceEnabled));
+    } catch (_err) {
+      // Ignore storage errors
+    }
+    applySelfVoiceUI();
+    const msg = state.selfVoiceEnabled
+      ? "App built-in voice turned on."
+      : "App built-in voice turned off. Using screen reader announcements only.";
+    announce(msg, false);
+    if (state.selfVoiceEnabled) {
+      speakNow(msg);
+    } else if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  });
+
+  el.btnAudioChimes.addEventListener("click", () => {
+    state.audioChimesEnabled = !state.audioChimesEnabled;
+    applyAudioChimesUI();
+    const msg = state.audioChimesEnabled ? "Audio chimes turned on." : "Audio chimes turned off.";
+    deliverMessage(msg, false, true);
+  });
+
+  function formatTimer(seconds) {
+    const total = Math.max(0, Math.floor(seconds || 0));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function formatTemp(c, f) {
+    return state.unit === "F" ? `${f.toFixed(1)} °F` : `${c.toFixed(1)} °C`;
+  }
+
+  function formatRor(cMin, fMin) {
+    return state.unit === "F" ? `${fMin.toFixed(1)} °F/min` : `${cMin.toFixed(1)} °C/min`;
+  }
+
+  function announce(text, assertive) {
+    const target = assertive ? el.alertAnnouncer : el.liveAnnouncer;
+    state.announceToggle = !state.announceToggle;
+    const payload = state.announceToggle ? text : `${text}\u200B`;
+    target.textContent = "";
+    window.setTimeout(() => {
+      target.textContent = payload;
+    }, 60);
+  }
+
+  function speakNow(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      window.setTimeout(() => {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
+      }, 50);
+    } catch (_err) {
+      // Ignore speech synthesis errors
+    }
+  }
+
+  function deliverMessage(text, assertive, allowSelfVoice) {
+    announce(text, assertive);
+    if (allowSelfVoice && state.selfVoiceEnabled) {
+      speakNow(text);
+    }
+  }
+
+  function playChime(type) {
+    if (!state.audioChimesEnabled) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      const ctx = new AudioCtx();
+      const notes = type === "alert" ? [660, 880, 660] : [523.25, 659.25];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.14);
+        osc.stop(ctx.currentTime + idx * 0.14 + 0.2);
+      });
+    } catch (_err) {
+      // Ignore audio context restrictions
+    }
+  }
+
+  function buildStatusSpeech(d) {
+    const bean = state.unit === "F"
+      ? `${Math.round(d.bean_temp_f)} degrees Fahrenheit`
+      : `${d.bean_temp_c.toFixed(1)} degrees Celsius`;
+    const drumTemp = state.unit === "F"
+      ? `${Math.round(d.drum_temp_f)} degrees`
+      : `${d.drum_temp_c.toFixed(1)} degrees`;
+    const ror = state.unit === "F"
+      ? `${d.ror_f_per_min.toFixed(1)} degrees per minute`
+      : `${d.ror_c_per_min.toFixed(1)} degrees per minute`;
+
+    if (el.selectVerbosity.value === "short") {
+      return `${d.stage_label}. Bean ${bean}. Rate of rise ${ror}.`;
+    }
+    return (
+      `${d.stage_label}. Timer ${formatTimer(d.elapsed_seconds)}. ` +
+      `Bean temp ${bean}. Outer drum temp ${drumTemp}. Rate of rise ${ror}. ` +
+      `Power ${d.power}, Fan ${d.fan}, Drum ${d.drum}.`
+    );
+  }
+
+  function prsButtonText(stage) {
+    if (stage === "OFF") return "PRS / Next Stage: Start Preheat (N)";
+    if (stage === "PREHEATING" || stage === "CHARGE_READY") {
+      return "PRS / Next Stage: Charge Beans & Start Roast (N)";
+    }
+    if (stage === "ROASTING") return "PRS / Next Stage: Drop Beans & Cool (N)";
+    return "PRS / Next Stage: Stop Cooling (N)";
+  }
+
+  function syncSpinbutton(inputEl, val, min, max, valueText) {
+    inputEl.setAttribute("aria-valuemin", String(min));
+    inputEl.setAttribute("aria-valuemax", String(max));
+    inputEl.setAttribute("aria-valuenow", String(val));
+    inputEl.setAttribute("aria-valuetext", valueText);
+    if (document.activeElement !== inputEl) {
+      inputEl.value = String(val);
+    }
+  }
+
+  function renderState(d) {
+    state.latest = d;
+    el.modeBadge.textContent = "Offline Prototype Simulator";
+    el.stageLabel.textContent = d.stage_label;
+    el.roastTimer.textContent = formatTimer(d.elapsed_seconds);
+
+    el.valBeanTemp.textContent = formatTemp(d.bean_temp_c, d.bean_temp_f);
+    el.valDrumTemp.textContent = formatTemp(d.drum_temp_c, d.drum_temp_f);
+    el.valRor.textContent = formatRor(d.ror_c_per_min, d.ror_f_per_min);
+
+    el.valPower.textContent = `P${d.power}`;
+    el.valFan.textContent = `F${d.fan}`;
+    el.valDrum.textContent = `D${d.drum}`;
+
+    syncSpinbutton(el.inputPower, d.power, 0, 14, `Power ${d.power}`);
+    syncSpinbutton(el.inputFan, d.fan, 1, 12, `Fan ${d.fan}`);
+    syncSpinbutton(el.inputDrum, d.drum, 1, 9, `Drum ${d.drum}`);
+
+    if (state.unit === "F") {
+      const preF = Math.round(d.preheat_target_f);
+      syncSpinbutton(el.inputPreheat, preF, 302, 482, `${preF} degrees Fahrenheit`);
+    } else {
+      const preC = Math.round(d.preheat_target_c);
+      syncSpinbutton(el.inputPreheat, preC, 150, 250, `${preC} degrees Celsius`);
+    }
+
+    el.btnPrs.textContent = prsButtonText(d.stage);
+
+    if (d.milestones && d.milestones.length > 0) {
+      el.milestoneList.innerHTML = "";
+      d.milestones.forEach((m) => {
+        const li = document.createElement("li");
+        const temp = formatTemp(m.bean_temp_c, m.bean_temp_f);
+        li.textContent = `${formatTimer(m.elapsed_seconds)} — ${m.name} (Bean ${temp})`;
+        el.milestoneList.appendChild(li);
+      });
+    } else {
+      el.milestoneList.innerHTML = "<li>No milestones recorded yet.</li>";
+    }
+
+    if (state.lastStage && state.lastStage !== d.stage && d.stage === "CHARGE_READY") {
+      const msg = "Preheat target reached. Roaster is ready to charge beans.";
+      playChime("ready");
+      deliverMessage(msg, true, true);
+    }
+    state.lastStage = d.stage;
+
+    const threshold = parseFloat(el.inputTempAlert.value);
+    if (!Number.isNaN(threshold) && d.stage === "ROASTING") {
+      const current = state.unit === "F" ? d.bean_temp_f : d.bean_temp_c;
+      if (current >= threshold && !state.customAlertTriggered) {
+        state.customAlertTriggered = true;
+        const msg = state.unit === "F"
+          ? `Bean temperature alert reached: ${Math.round(current)} degrees Fahrenheit.`
+          : `Bean temperature alert reached: ${current.toFixed(1)} degrees Celsius.`;
+        playChime("alert");
+        deliverMessage(msg, true, true);
+      } else if (current < threshold - 5) {
+        state.customAlertTriggered = false;
+      }
+    }
+  }
+
+  function refreshState() {
+    renderState(sim.getState());
+  }
+
+  function sendControl(action, value, alsoSpeak) {
+    let result;
+    if (action === "prs") result = sim.prs(state.unit);
+    else if (action === "set_power") result = sim.setPower(value);
+    else if (action === "set_fan") result = sim.setFan(value);
+    else if (action === "set_drum") result = sim.setDrum(value);
+    else if (action === "set_preheat") result = sim.setPreheat(value, state.unit);
+    else if (action === "mark_event") result = sim.markEvent(value, state.unit);
+    else if (action === "emergency_cool") result = sim.emergencyCool();
+    else if (action === "reset") result = sim.reset();
+    else return;
+
+    renderState(result.state);
+    if (result.message) {
+      deliverMessage(result.message, false, alsoSpeak);
+    }
+  }
+
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function wireSpinbutton(inputEl, onCommit, onStepUp, onStepDown) {
+    inputEl.addEventListener("change", () => {
+      const val = parseFloat(inputEl.value);
+      if (!Number.isNaN(val)) onCommit(val);
+    });
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const val = parseFloat(inputEl.value);
+        if (!Number.isNaN(val)) onCommit(val);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        onStepUp();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        onStepDown();
+      }
+    });
+  }
+
+  el.btnSpeakStatus.addEventListener("click", () => {
+    if (!state.latest) return;
+    deliverMessage(buildStatusSpeech(state.latest), false, true);
+  });
+
+  el.btnAnnounceBean.addEventListener("click", () => {
+    if (!state.latest) return;
+    const msg = state.unit === "F"
+      ? `Bean temp ${Math.round(state.latest.bean_temp_f)} degrees Fahrenheit.`
+      : `Bean temp ${state.latest.bean_temp_c.toFixed(1)} degrees Celsius.`;
+    deliverMessage(msg, false, true);
+  });
+
+  el.btnAnnounceOuter.addEventListener("click", () => {
+    if (!state.latest) return;
+    const msg = state.unit === "F"
+      ? `Outer drum temp ${Math.round(state.latest.drum_temp_f)} degrees Fahrenheit.`
+      : `Outer drum temp ${state.latest.drum_temp_c.toFixed(1)} degrees Celsius.`;
+    deliverMessage(msg, false, true);
+  });
+
+  el.btnUnitToggle.addEventListener("click", () => {
+    state.unit = state.unit === "C" ? "F" : "C";
+    try {
+      window.localStorage.setItem(UNIT_STORAGE_KEY, state.unit);
+    } catch (_err) {
+      // Ignore storage errors
+    }
+    state.customAlertTriggered = false;
+    applyUnitUI();
+    if (state.latest) renderState(state.latest);
+    deliverMessage(
+      `Temperature units switched to ${state.unit === "C" ? "Celsius" : "Fahrenheit"}.`,
+      false,
+      true
+    );
+  });
+
+  el.btnPrs.addEventListener("click", () => sendControl("prs", null, true));
+  el.btnEmergencyCool.addEventListener("click", () => {
+    playChime("alert");
+    sendControl("emergency_cool", null, true);
+  });
+
+  function stepPreheat(deltaDeg) {
+    if (!state.latest) return;
+    const deltaC = state.unit === "F" ? (deltaDeg * 5) / 9 : deltaDeg;
+    sendControl("set_preheat", state.latest.preheat_target_c + deltaC, false);
+  }
+  el.btnPreheatUp.addEventListener("click", () => stepPreheat(5));
+  el.btnPreheatDown.addEventListener("click", () => stepPreheat(-5));
+  wireSpinbutton(
+    el.inputPreheat,
+    (val) => {
+      const targetC = state.unit === "F" ? (val - 32) * (5 / 9) : val;
+      sendControl("set_preheat", targetC, false);
+    },
+    () => stepPreheat(5),
+    () => stepPreheat(-5)
+  );
+
+  function stepPower(delta) {
+    if (state.latest) sendControl("set_power", state.latest.power + delta, false);
+  }
+  el.btnPowerUp.addEventListener("click", () => stepPower(1));
+  el.btnPowerDown.addEventListener("click", () => stepPower(-1));
+  wireSpinbutton(
+    el.inputPower,
+    (val) => sendControl("set_power", Math.round(val), false),
+    () => stepPower(1),
+    () => stepPower(-1)
+  );
+
+  function stepFan(delta) {
+    if (state.latest) sendControl("set_fan", state.latest.fan + delta, false);
+  }
+  el.btnFanUp.addEventListener("click", () => stepFan(1));
+  el.btnFanDown.addEventListener("click", () => stepFan(-1));
+  wireSpinbutton(
+    el.inputFan,
+    (val) => sendControl("set_fan", Math.round(val), false),
+    () => stepFan(1),
+    () => stepFan(-1)
+  );
+
+  function stepDrum(delta) {
+    if (state.latest) sendControl("set_drum", state.latest.drum + delta, false);
+  }
+  el.btnDrumUp.addEventListener("click", () => stepDrum(1));
+  el.btnDrumDown.addEventListener("click", () => stepDrum(-1));
+  wireSpinbutton(
+    el.inputDrum,
+    (val) => sendControl("set_drum", Math.round(val), false),
+    () => stepDrum(1),
+    () => stepDrum(-1)
+  );
+
+  document.querySelectorAll(".btn-milestone").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playChime("ready");
+      sendControl("mark_event", btn.getAttribute("data-event"), true);
+    });
+  });
+
+  el.btnDropCool.addEventListener("click", () => {
+    if (state.latest && state.latest.stage === "ROASTING") {
+      sendControl("prs", null, true);
+    } else {
+      sendControl("emergency_cool", null, true);
+    }
+  });
+
+  el.btnExportTxt.addEventListener("click", () => {
+    downloadFile("bullet-r2-roast-summary.txt", sim.exportText(), "text/plain;charset=utf-8");
+    announce("Plain-text roast summary downloaded.", false);
+  });
+
+  el.btnExportCsv.addEventListener("click", () => {
+    downloadFile("bullet-r2-roast-log.csv", sim.exportCsv(), "text/csv;charset=utf-8");
+    announce("CSV roast log downloaded.", false);
+  });
+
+  el.btnResetSim.addEventListener("click", () => {
+    state.customAlertTriggered = false;
+    sendControl("reset", null, false);
+  });
+
+  function setAutoSpeakInterval(rawSeconds) {
+    if (state.autoSpeakTimer) {
+      window.clearInterval(state.autoSpeakTimer);
+      state.autoSpeakTimer = null;
+    }
+    let seconds = Math.round(Number(rawSeconds) || 0);
+    if (seconds < 10) {
+      seconds = 0;
+    } else if (seconds > 120) {
+      seconds = 120;
+    }
+    const label = seconds === 0 ? "Off, 0 seconds" : `Every ${seconds} seconds`;
+    syncSpinbutton(el.inputAutospeak, seconds, 0, 120, label);
+    el.inputAutospeak.value = String(seconds);
+
+    if (seconds > 0) {
+      state.autoSpeakTimer = window.setInterval(() => {
+        if (state.latest && state.latest.stage !== "OFF") {
+          deliverMessage(buildStatusSpeech(state.latest), false, true);
+        }
+      }, seconds * 1000);
+      deliverMessage(`Auto-announce set to every ${seconds} seconds.`, false, true);
+    } else {
+      deliverMessage("Auto-announce turned off.", false, true);
+    }
+  }
+
+  function stepAutoSpeakUp() {
+    const cur = parseInt(el.inputAutospeak.value, 10) || 0;
+    const next = cur < 10 ? 10 : Math.min(120, cur + 10);
+    setAutoSpeakInterval(next);
+  }
+
+  function stepAutoSpeakDown() {
+    const cur = parseInt(el.inputAutospeak.value, 10) || 0;
+    const next = cur <= 10 ? 0 : cur - 10;
+    setAutoSpeakInterval(next);
+  }
+
+  el.btnAutospeakUp.addEventListener("click", stepAutoSpeakUp);
+  el.btnAutospeakDown.addEventListener("click", stepAutoSpeakDown);
+  wireSpinbutton(el.inputAutospeak, setAutoSpeakInterval, stepAutoSpeakUp, stepAutoSpeakDown);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+    const key = e.key.toLowerCase();
+    if (key === "x" && e.shiftKey) {
+      e.preventDefault();
+      el.btnEmergencyCool.click();
+    } else if (key === "c") {
+      e.preventDefault();
+      el.btnSpeakStatus.click();
+    } else if (key === "b") {
+      e.preventDefault();
+      el.btnAnnounceBean.click();
+    } else if (key === "o") {
+      e.preventDefault();
+      el.btnAnnounceOuter.click();
+    } else if (key === "n") {
+      e.preventDefault();
+      el.btnPrs.click();
+    } else if (key === " " && tag !== "BUTTON" && tag !== "A" && tag !== "SUMMARY") {
+      e.preventDefault();
+      el.btnPrs.click();
+    } else if (key === "q") {
+      e.preventDefault();
+      el.btnPowerUp.click();
+    } else if (key === "a") {
+      e.preventDefault();
+      el.btnPowerDown.click();
+    } else if (key === "w") {
+      e.preventDefault();
+      el.btnFanUp.click();
+    } else if (key === "s") {
+      e.preventDefault();
+      el.btnFanDown.click();
+    } else if (key === "e") {
+      e.preventDefault();
+      el.btnDrumUp.click();
+    } else if (key === "d") {
+      e.preventDefault();
+      el.btnDrumDown.click();
+    } else if (key === "1") {
+      e.preventDefault();
+      sendControl("mark_event", "Yellowing", true);
+    } else if (key === "2") {
+      e.preventDefault();
+      sendControl("mark_event", "First Crack", true);
+    } else if (key === "3") {
+      e.preventDefault();
+      sendControl("mark_event", "Second Crack", true);
+    }
+  });
+
+  refreshState();
+  window.setInterval(refreshState, 1000);
+})();
+  </script>
+</body>
+</html>

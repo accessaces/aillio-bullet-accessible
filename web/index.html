@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00449e">
+  <title>Aillio Bullet R2 Accessible Controller</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main controls</a>
+
+  <!-- Dedicated screen reader live regions for confirmations and alerts -->
+  <div id="live-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="alert-announcer" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <header class="top-bar">
+    <div class="top-bar-title">
+      <h1>Bullet R2 Accessible</h1>
+      <p class="status-summary">
+        <span id="mode-badge" class="badge">Simulator Mode</span>
+        <span class="sep" aria-hidden="true">|</span>
+        <span>Stage: <strong id="stage-label">Off (Idle)</strong></span>
+        <span class="sep" aria-hidden="true">|</span>
+        <span>Timer: <strong id="roast-timer">00:00</strong></span>
+      </p>
+    </div>
+
+    <section aria-labelledby="heading-quick-actions">
+      <h2 id="heading-quick-actions" class="sr-only">Quick Status and Actions</h2>
+      <div class="top-bar-actions">
+        <button type="button" id="btn-speak-status" class="btn btn-primary">
+          Current Status (C)
+        </button>
+        <button type="button" id="btn-announce-bean" class="btn btn-secondary">
+          Bean Temp (B)
+        </button>
+        <button type="button" id="btn-announce-outer" class="btn btn-secondary">
+          Outer / Drum Temp (O)
+        </button>
+        <button type="button" id="btn-unit-toggle" class="btn btn-secondary" role="switch" aria-checked="true" aria-label="Use Celsius">
+          Celsius (°C)
+        </button>
+        <button type="button" id="btn-emergency-cool" class="btn btn-danger">
+          Stop / Emergency Cool (Shift+X)
+        </button>
+      </div>
+    </section>
+  </header>
+
+  <main id="main-content">
+    <section aria-labelledby="heading-readouts" class="card">
+      <h2 id="heading-readouts">Live Readouts</h2>
+      <dl class="readout-grid">
+        <div class="readout-item">
+          <dt>Bean Temp</dt>
+          <dd id="val-bean-temp">--</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Outer / Drum Temp (IBTS)</dt>
+          <dd id="val-drum-temp">--</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Rate of Rise</dt>
+          <dd id="val-ror">--</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Power</dt>
+          <dd id="val-power">P0</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Fan</dt>
+          <dd id="val-fan">F1</dd>
+        </div>
+        <div class="readout-item">
+          <dt>Drum Speed</dt>
+          <dd id="val-drum">D5</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="heading-controls" class="card">
+      <h2 id="heading-controls">Roaster Controls</h2>
+
+      <div class="prs-row">
+        <h3 id="heading-stage-control" class="sr-only">Stage Control (PRS)</h3>
+        <button type="button" id="btn-prs" class="btn btn-primary btn-large">
+          PRS / Next Stage: Start Preheat (N)
+        </button>
+      </div>
+
+      <div class="control-group">
+        <h3 id="label-preheat">Preheat Target (<span id="preheat-unit-label">°C</span>)</h3>
+        <div class="stepper-row">
+          <button type="button" id="btn-preheat-up" class="btn btn-secondary">
+            Preheat Up +5°
+          </button>
+          <input
+            type="text"
+            inputmode="numeric"
+            id="input-preheat"
+            class="stepper-input"
+            role="spinbutton"
+            aria-labelledby="label-preheat"
+            aria-valuemin="150"
+            aria-valuemax="250"
+            aria-valuenow="200"
+            aria-valuetext="200 degrees Celsius"
+            value="200"
+          >
+          <button type="button" id="btn-preheat-down" class="btn btn-secondary">
+            Preheat Down -5°
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <h3 id="label-power">Power (0 to 14)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-power-up" class="btn btn-secondary" aria-label="Power Up">
+              Power + (Q)
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-power"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-power"
+              aria-valuemin="0"
+              aria-valuemax="14"
+              aria-valuenow="0"
+              aria-valuetext="Power 0"
+              value="0"
+            >
+            <button type="button" id="btn-power-down" class="btn btn-secondary" aria-label="Power Down">
+              Power - (A)
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3 id="label-fan">Fan (1 to 12)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-fan-up" class="btn btn-secondary" aria-label="Fan Up">
+              Fan + (W)
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-fan"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-fan"
+              aria-valuemin="1"
+              aria-valuemax="12"
+              aria-valuenow="1"
+              aria-valuetext="Fan 1"
+              value="1"
+            >
+            <button type="button" id="btn-fan-down" class="btn btn-secondary" aria-label="Fan Down">
+              Fan - (S)
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3 id="label-drum">Drum Speed (1 to 9)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-drum-up" class="btn btn-secondary" aria-label="Drum Speed Up">
+              Drum + (E)
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-drum"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-drum"
+              aria-valuemin="1"
+              aria-valuemax="9"
+              aria-valuenow="5"
+              aria-valuetext="Drum 5"
+              value="5"
+            >
+            <button type="button" id="btn-drum-down" class="btn btn-secondary" aria-label="Drum Speed Down">
+              Drum - (D)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="heading-milestones" class="card">
+      <h2 id="heading-milestones">Roast Milestones</h2>
+      <h3>Mark a Milestone</h3>
+      <div class="milestone-buttons">
+        <button type="button" class="btn btn-secondary btn-milestone" data-event="Yellowing">
+          Yellowing (1)
+        </button>
+        <button type="button" class="btn btn-secondary btn-milestone" data-event="First Crack">
+          First Crack (2)
+        </button>
+        <button type="button" class="btn btn-secondary btn-milestone" data-event="Second Crack">
+          Second Crack (3)
+        </button>
+        <button type="button" id="btn-drop-cool" class="btn btn-primary">
+          Drop / Cool Beans
+        </button>
+      </div>
+
+      <h3>Recorded Events</h3>
+      <ol id="milestone-list" class="milestone-list">
+        <li>No milestones recorded yet.</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="heading-speech" class="card">
+      <h2 id="heading-speech">Speech &amp; Audio Alerts</h2>
+      <div class="settings-grid">
+        <div class="setting-field">
+          <h3>Built-In Voice</h3>
+          <button type="button" id="btn-self-voice" class="btn btn-secondary" role="switch" aria-checked="false">
+            App Built-In Voice: Off
+          </button>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-autospeak">Auto-Announce Interval (0 = off, 10–120 sec)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-autospeak-up" class="btn btn-secondary">
+              Auto-Announce Up +10s
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-autospeak"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-autospeak"
+              aria-valuemin="0"
+              aria-valuemax="120"
+              aria-valuenow="0"
+              aria-valuetext="Off, 0 seconds"
+              value="0"
+            >
+            <button type="button" id="btn-autospeak-down" class="btn btn-secondary">
+              Auto-Announce Down -10s
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-verbosity">Status Readout Detail</h3>
+          <select id="select-verbosity" class="select-control" aria-labelledby="label-verbosity">
+            <option value="short" selected>Short (Bean temp, RoR, stage)</option>
+            <option value="detailed">Detailed (All temps, Power, Fan, Drum, timer)</option>
+          </select>
+        </div>
+
+        <div class="setting-field">
+          <h3>Audio Chimes</h3>
+          <button type="button" id="btn-audio-chimes" class="btn btn-secondary" role="switch" aria-checked="true">
+            Audio Chimes: On
+          </button>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-temp-alert">Custom Bean Temp Alert (<span id="alert-unit-label">°C</span>)</h3>
+          <input type="text" inputmode="numeric" id="input-temp-alert" aria-labelledby="label-temp-alert" placeholder="e.g. 196">
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="heading-hardware" class="card">
+      <h2 id="heading-hardware">Hardware Connection (USB)</h2>
+      <p id="usb-status-text">Currently using Simulator Mode.</p>
+      <div class="log-actions">
+        <button type="button" id="btn-usb-connect" class="btn btn-primary">
+          Connect USB Roaster
+        </button>
+        <button type="button" id="btn-use-simulator" class="btn btn-secondary">
+          Switch to Simulator
+        </button>
+        <button type="button" id="btn-usb-check" class="btn btn-secondary">
+          Check USB Status
+        </button>
+      </div>
+    </section>
+
+    <section aria-labelledby="heading-log" class="card">
+      <h2 id="heading-log">Roast Log &amp; Phone Connection</h2>
+      <div class="log-actions">
+        <a id="link-export-txt" class="btn btn-secondary" href="/api/export?format=txt" download>
+          Download Plain-Text Summary
+        </a>
+        <a id="link-export-csv" class="btn btn-secondary" href="/api/export?format=csv" download>
+          Download CSV Log
+        </a>
+        <button type="button" id="btn-reset-sim" class="btn btn-secondary">
+          Reset Simulator
+        </button>
+      </div>
+      <div class="lan-info">
+        <h3>Open on iPhone or Android (Same Wi-Fi)</h3>
+        <ul id="lan-urls-list">
+          <li>Checking local network addresses...</li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="heading-shortcuts" class="card">
+      <h2 id="heading-shortcuts">Keyboard Shortcuts</h2>
+      <details>
+        <summary>Show all keyboard shortcuts</summary>
+        <ul class="shortcut-list">
+          <li><strong>C</strong>: Speak current status</li>
+          <li><strong>B</strong>: Announce Bean Temp</li>
+          <li><strong>O</strong>: Announce Outer / Drum Temp</li>
+          <li><strong>N</strong> or <strong>Space</strong> (when not on a button): PRS / Next Stage</li>
+          <li><strong>Q</strong> / <strong>A</strong>: Power up / down</li>
+          <li><strong>W</strong> / <strong>S</strong>: Fan up / down</li>
+          <li><strong>E</strong> / <strong>D</strong>: Drum speed up / down</li>
+          <li><strong>1</strong>: Mark Yellowing</li>
+          <li><strong>2</strong>: Mark First Crack</li>
+          <li><strong>3</strong>: Mark Second Crack</li>
+          <li><strong>Shift + X</strong>: Stop / Emergency Cool</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

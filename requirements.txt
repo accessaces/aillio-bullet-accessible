@@ -1,0 +1,5 @@
+pyusb>=1.2.1
+libusb-package>=1.0.26.1
+pywebview>=5.0
+# Optional (for future Bullet R2 Bluetooth GATT inspection):
+# bleak>=0.22.0

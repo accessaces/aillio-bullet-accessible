@@ -1,0 +1,10 @@
+{
+  "name": "Bullet R2 Accessible",
+  "short_name": "Bullet R2",
+  "description": "Screen-reader-accessible controller and monitor for the Aillio Bullet R2 coffee roaster.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#00449e",
+  "icons": []
+}

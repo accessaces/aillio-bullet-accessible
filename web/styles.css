@@ -38,23 +38,6 @@ body {
   border: 0;
 }
 
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  background: var(--primary);
-  color: var(--primary-text);
-  padding: 0.75rem 1.25rem;
-  font-weight: 700;
-  z-index: 1000;
-}
-
-.skip-link:focus {
-  left: 0.75rem;
-  top: 0.75rem;
-  outline: 3px solid var(--focus);
-}
-
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -67,6 +50,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.primary-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
 }
 
 .top-bar h1 {
@@ -93,10 +82,27 @@ body {
   background: var(--bg);
 }
 
-.top-bar-actions {
+.plan-banner {
+  background: var(--bg);
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.plan-summary-text {
+  margin: 0;
+  font-weight: 700;
+}
+
+.plan-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 main {
@@ -165,9 +171,9 @@ main {
 }
 
 .btn-large {
-  width: 100%;
+  flex: 1 1 100%;
   min-height: 56px;
-  font-size: 1.125rem;
+  font-size: 1.15rem;
 }
 
 .readout-grid {
@@ -194,10 +200,6 @@ main {
   margin: 0.2rem 0 0 0;
   font-size: 1.35rem;
   font-weight: 800;
-}
-
-.prs-row {
-  margin-bottom: 1rem;
 }
 
 .controls-grid {
@@ -240,7 +242,6 @@ main {
 }
 
 .select-control,
-input[type="number"],
 input[type="text"] {
   min-height: 48px;
   padding: 0.5rem;
@@ -274,7 +275,12 @@ input[type="text"] {
   padding-left: 1.25rem;
 }
 
-.settings-grid {
+.milestone-list li {
+  margin-bottom: 0.5rem;
+}
+
+.settings-grid,
+.dialog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
@@ -286,23 +292,69 @@ input[type="text"] {
   gap: 0.35rem;
 }
 
-.checkbox-field {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.65rem;
-  padding-top: 0.5rem;
-}
-
-.checkbox-field input[type="checkbox"] {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
+.setting-field h3,
+.setting-field h4 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1rem;
 }
 
 .inline-field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+.app-dialog {
+  width: min(92vw, 760px);
+  max-height: 90vh;
+  padding: 1rem 1.25rem;
+  border: 3px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dialog-header,
+.dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dialog-header {
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dialog-header h2 {
+  margin: 0;
+}
+
+.dialog-section {
+  margin-bottom: 1.25rem;
+}
+
+.dialog-section h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.dialog-actions {
+  margin-top: 0.75rem;
+}
+
+.dialog-footer {
+  border-top: 2px solid var(--border);
+  padding-top: 0.75rem;
+  margin-top: 1rem;
+  justify-content: flex-end;
 }
 
 @media (prefers-reduced-motion: reduce) {

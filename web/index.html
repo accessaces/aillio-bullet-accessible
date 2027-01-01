@@ -9,13 +9,38 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to main controls</a>
-
   <!-- Dedicated screen reader live regions for confirmations and alerts -->
   <div id="live-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="alert-announcer" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
 
   <header class="top-bar">
+    <section aria-labelledby="heading-quick-actions" class="primary-actions-section">
+      <h2 id="heading-quick-actions" class="sr-only">Start Roast, Custom Plan, and Settings</h2>
+      <div class="primary-action-bar">
+        <button type="button" id="btn-prs" class="btn btn-primary btn-large" autofocus>
+          Start Roast / Preheat (N)
+        </button>
+        <button type="button" id="btn-open-plan" class="btn btn-secondary">
+          Custom Roast Plan
+        </button>
+        <button type="button" id="btn-open-settings" class="btn btn-secondary">
+          Settings
+        </button>
+        <button type="button" id="btn-speak-status" class="btn btn-secondary">
+          Current Status (C)
+        </button>
+        <button type="button" id="btn-announce-bean" class="btn btn-secondary">
+          Bean Temp (B)
+        </button>
+        <button type="button" id="btn-announce-outer" class="btn btn-secondary">
+          Outer / Drum Temp (O)
+        </button>
+        <button type="button" id="btn-emergency-cool" class="btn btn-danger">
+          Stop / Emergency Cool (Shift+X)
+        </button>
+      </div>
+    </section>
+
     <div class="top-bar-title">
       <h1>Bullet R2 Accessible</h1>
       <p class="status-summary">
@@ -27,26 +52,17 @@
       </p>
     </div>
 
-    <section aria-labelledby="heading-quick-actions">
-      <h2 id="heading-quick-actions" class="sr-only">Quick Status and Actions</h2>
-      <div class="top-bar-actions">
-        <button type="button" id="btn-speak-status" class="btn btn-primary">
-          Current Status (C)
+    <div id="active-plan-banner" class="plan-banner" hidden>
+      <p id="active-plan-summary" class="plan-summary-text"></p>
+      <div class="plan-banner-actions">
+        <button type="button" id="btn-apply-guided-step" class="btn btn-primary" hidden>
+          Apply Recommended Step
         </button>
-        <button type="button" id="btn-announce-bean" class="btn btn-secondary">
-          Bean Temp (B)
-        </button>
-        <button type="button" id="btn-announce-outer" class="btn btn-secondary">
-          Outer / Drum Temp (O)
-        </button>
-        <button type="button" id="btn-unit-toggle" class="btn btn-secondary" role="switch" aria-checked="true" aria-label="Use Celsius">
-          Celsius (°C)
-        </button>
-        <button type="button" id="btn-emergency-cool" class="btn btn-danger">
-          Stop / Emergency Cool (Shift+X)
+        <button type="button" id="btn-disarm-plan" class="btn btn-secondary">
+          Disarm Plan
         </button>
       </div>
-    </section>
+    </div>
   </header>
 
   <main id="main-content">
@@ -82,13 +98,6 @@
 
     <section aria-labelledby="heading-controls" class="card">
       <h2 id="heading-controls">Roaster Controls</h2>
-
-      <div class="prs-row">
-        <h3 id="heading-stage-control" class="sr-only">Stage Control (PRS)</h3>
-        <button type="button" id="btn-prs" class="btn btn-primary btn-large">
-          PRS / Next Stage: Start Preheat (N)
-        </button>
-      </div>
 
       <div class="control-group">
         <h3 id="label-preheat">Preheat Target (<span id="preheat-unit-label">°C</span>)</h3>
@@ -217,63 +226,6 @@
       </ol>
     </section>
 
-    <section aria-labelledby="heading-speech" class="card">
-      <h2 id="heading-speech">Speech &amp; Audio Alerts</h2>
-      <div class="settings-grid">
-        <div class="setting-field">
-          <h3>Built-In Voice</h3>
-          <button type="button" id="btn-self-voice" class="btn btn-secondary" role="switch" aria-checked="false">
-            App Built-In Voice: Off
-          </button>
-        </div>
-
-        <div class="setting-field">
-          <h3 id="label-autospeak">Auto-Announce Interval (0 = off, 10–120 sec)</h3>
-          <div class="stepper-row">
-            <button type="button" id="btn-autospeak-up" class="btn btn-secondary">
-              Auto-Announce Up +10s
-            </button>
-            <input
-              type="text"
-              inputmode="numeric"
-              id="input-autospeak"
-              class="stepper-input"
-              role="spinbutton"
-              aria-labelledby="label-autospeak"
-              aria-valuemin="0"
-              aria-valuemax="120"
-              aria-valuenow="0"
-              aria-valuetext="Off, 0 seconds"
-              value="0"
-            >
-            <button type="button" id="btn-autospeak-down" class="btn btn-secondary">
-              Auto-Announce Down -10s
-            </button>
-          </div>
-        </div>
-
-        <div class="setting-field">
-          <h3 id="label-verbosity">Status Readout Detail</h3>
-          <select id="select-verbosity" class="select-control" aria-labelledby="label-verbosity">
-            <option value="short" selected>Short (Bean temp, RoR, stage)</option>
-            <option value="detailed">Detailed (All temps, Power, Fan, Drum, timer)</option>
-          </select>
-        </div>
-
-        <div class="setting-field">
-          <h3>Audio Chimes</h3>
-          <button type="button" id="btn-audio-chimes" class="btn btn-secondary" role="switch" aria-checked="true">
-            Audio Chimes: On
-          </button>
-        </div>
-
-        <div class="setting-field">
-          <h3 id="label-temp-alert">Custom Bean Temp Alert (<span id="alert-unit-label">°C</span>)</h3>
-          <input type="text" inputmode="numeric" id="input-temp-alert" aria-labelledby="label-temp-alert" placeholder="e.g. 196">
-        </div>
-      </div>
-    </section>
-
     <section aria-labelledby="heading-hardware" class="card">
       <h2 id="heading-hardware">Hardware Connection (USB)</h2>
       <p id="usb-status-text">Currently using Simulator Mode.</p>
@@ -316,10 +268,10 @@
       <details>
         <summary>Show all keyboard shortcuts</summary>
         <ul class="shortcut-list">
+          <li><strong>N</strong> or <strong>Space</strong> (when not on a button): Start Roast / Next Stage (PRS)</li>
           <li><strong>C</strong>: Speak current status</li>
           <li><strong>B</strong>: Announce Bean Temp</li>
           <li><strong>O</strong>: Announce Outer / Drum Temp</li>
-          <li><strong>N</strong> or <strong>Space</strong> (when not on a button): PRS / Next Stage</li>
           <li><strong>Q</strong> / <strong>A</strong>: Power up / down</li>
           <li><strong>W</strong> / <strong>S</strong>: Fan up / down</li>
           <li><strong>E</strong> / <strong>D</strong>: Drum speed up / down</li>
@@ -331,6 +283,181 @@
       </details>
     </section>
   </main>
+
+  <!-- Custom Roast Plan Dialog -->
+  <dialog id="dialog-roast-plan" class="app-dialog" aria-labelledby="dialog-plan-title">
+    <div class="dialog-header">
+      <h2 id="dialog-plan-title">Custom Roast Plan</h2>
+      <button type="button" id="btn-close-plan-top" class="btn btn-secondary">Close</button>
+    </div>
+
+    <div class="dialog-body">
+      <section aria-labelledby="plan-saved-heading" class="dialog-section">
+        <h3 id="plan-saved-heading">Saved Roast Plans</h3>
+        <div class="inline-field">
+          <select id="select-saved-plan" class="select-control" aria-labelledby="plan-saved-heading"></select>
+          <button type="button" id="btn-load-plan" class="btn btn-secondary">Load</button>
+          <button type="button" id="btn-delete-plan" class="btn btn-secondary">Delete</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="plan-start-heading" class="dialog-section">
+        <h3 id="plan-start-heading">Plan Name &amp; Starting Settings</h3>
+        <div class="dialog-grid">
+          <div class="setting-field">
+            <h4 id="label-plan-name">Plan Name</h4>
+            <input type="text" id="plan-name" aria-labelledby="label-plan-name" value="My Custom Roast">
+          </div>
+          <div class="setting-field">
+            <h4 id="label-plan-preheat">Starting Preheat (<span id="plan-preheat-unit">°C</span>)</h4>
+            <input type="text" inputmode="numeric" id="plan-preheat" aria-labelledby="label-plan-preheat" value="200">
+          </div>
+          <div class="setting-field">
+            <h4 id="label-plan-power">Starting Power (0–14)</h4>
+            <input type="text" inputmode="numeric" id="plan-start-power" aria-labelledby="label-plan-power" value="10">
+          </div>
+          <div class="setting-field">
+            <h4 id="label-plan-fan">Starting Fan (1–12)</h4>
+            <input type="text" inputmode="numeric" id="plan-start-fan" aria-labelledby="label-plan-fan" value="4">
+          </div>
+          <div class="setting-field">
+            <h4 id="label-plan-drum">Starting Drum (1–9)</h4>
+            <input type="text" inputmode="numeric" id="plan-start-drum" aria-labelledby="label-plan-drum" value="5">
+          </div>
+          <div class="setting-field">
+            <h4>Automatic Execution</h4>
+            <button type="button" id="btn-plan-auto-apply" class="btn btn-secondary" role="switch" aria-checked="true">
+              Auto-Apply Steps: On
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="plan-add-rule-heading" class="dialog-section">
+        <h3 id="plan-add-rule-heading">Add Temperature Trigger Step</h3>
+        <div class="dialog-grid">
+          <div class="setting-field">
+            <h4 id="label-rule-temp">When Bean Temp Reaches (<span id="rule-temp-unit">°C</span>)</h4>
+            <input type="text" inputmode="numeric" id="rule-temp" aria-labelledby="label-rule-temp" placeholder="e.g. 150">
+          </div>
+          <div class="setting-field">
+            <h4 id="label-rule-power">Set Power (0–14, optional)</h4>
+            <input type="text" inputmode="numeric" id="rule-power" aria-labelledby="label-rule-power" placeholder="e.g. 6">
+          </div>
+          <div class="setting-field">
+            <h4 id="label-rule-fan">Set Fan (1–12, optional)</h4>
+            <input type="text" inputmode="numeric" id="rule-fan" aria-labelledby="label-rule-fan" placeholder="e.g. 3">
+          </div>
+          <div class="setting-field">
+            <h4 id="label-rule-drum">Set Drum (1–9, optional)</h4>
+            <input type="text" inputmode="numeric" id="rule-drum" aria-labelledby="label-rule-drum" placeholder="leave blank">
+          </div>
+          <div class="setting-field">
+            <h4 id="label-rule-note">Spoken Note (optional)</h4>
+            <input type="text" id="rule-note" aria-labelledby="label-rule-note" placeholder="e.g. Approaching First Crack">
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="btn-add-rule" class="btn btn-secondary">
+            Add Step to Plan
+          </button>
+        </div>
+      </section>
+
+      <section aria-labelledby="plan-steps-heading" class="dialog-section">
+        <h3 id="plan-steps-heading">Planned Temperature Steps</h3>
+        <ol id="plan-rules-list" class="milestone-list">
+          <li>No temperature steps added yet.</li>
+        </ol>
+      </section>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" id="btn-save-plan" class="btn btn-secondary">Save Plan</button>
+      <button type="button" id="btn-arm-plan" class="btn btn-primary">Arm Plan for This Roast</button>
+      <button type="button" id="btn-close-plan" class="btn btn-secondary">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog id="dialog-settings" class="app-dialog" aria-labelledby="dialog-settings-title">
+    <div class="dialog-header">
+      <h2 id="dialog-settings-title">Settings</h2>
+      <button type="button" id="btn-close-settings-top" class="btn btn-secondary">Close</button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="settings-grid">
+        <div class="setting-field">
+          <h3>Temperature Units</h3>
+          <button type="button" id="btn-unit-toggle" class="btn btn-secondary" role="switch" aria-checked="true" aria-label="Use Celsius">
+            Celsius (°C)
+          </button>
+        </div>
+
+        <div class="setting-field">
+          <h3>Built-In Voice</h3>
+          <button type="button" id="btn-self-voice" class="btn btn-secondary" role="switch" aria-checked="false">
+            App Built-In Voice: Off
+          </button>
+        </div>
+
+        <div class="setting-field">
+          <h3>Audio Chimes &amp; Alerts</h3>
+          <div class="inline-field">
+            <button type="button" id="btn-audio-chimes" class="btn btn-secondary" role="switch" aria-checked="true">
+              Audio Chimes: On
+            </button>
+            <button type="button" id="btn-test-chime" class="btn btn-secondary">
+              Test Chime
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-autospeak">Auto-Announce Interval (0 = off, 10–120 sec)</h3>
+          <div class="stepper-row">
+            <button type="button" id="btn-autospeak-up" class="btn btn-secondary">
+              Auto-Announce Up +10s
+            </button>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="input-autospeak"
+              class="stepper-input"
+              role="spinbutton"
+              aria-labelledby="label-autospeak"
+              aria-valuemin="0"
+              aria-valuemax="120"
+              aria-valuenow="0"
+              aria-valuetext="Off, 0 seconds"
+              value="0"
+            >
+            <button type="button" id="btn-autospeak-down" class="btn btn-secondary">
+              Auto-Announce Down -10s
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-verbosity">Status Readout Detail</h3>
+          <select id="select-verbosity" class="select-control" aria-labelledby="label-verbosity">
+            <option value="short" selected>Short (Bean temp, RoR, stage)</option>
+            <option value="detailed">Detailed (All temps, Power, Fan, Drum, timer)</option>
+          </select>
+        </div>
+
+        <div class="setting-field">
+          <h3 id="label-temp-alert">Custom Bean Temp Alert (<span id="alert-unit-label">°C</span>)</h3>
+          <input type="text" inputmode="numeric" id="input-temp-alert" aria-labelledby="label-temp-alert" placeholder="e.g. 196">
+        </div>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" id="btn-close-settings" class="btn btn-primary">Done / Close Settings</button>
+    </div>
+  </dialog>
 
   <script src="/app.js"></script>
 </body>

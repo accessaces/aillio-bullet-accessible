@@ -3,6 +3,7 @@
 (function () {
   const SELF_VOICE_STORAGE_KEY = "bullet_r2_self_voice";
   const UNIT_STORAGE_KEY = "bullet_r2_unit";
+  const PLANS_STORAGE_KEY = "bullet_r2_plans_v1";
 
   let savedUnit = "C";
   try {
@@ -11,6 +12,31 @@
   } catch (_err) {
     savedUnit = "C";
   }
+
+  function cToF(c) {
+    return (c * 9.0) / 5.0 + 32.0;
+  }
+
+  function fToC(f) {
+    return (f - 32.0) * (5.0 / 9.0);
+  }
+
+  const DEFAULT_PLANS = [
+    {
+      id: "sample-medium",
+      name: "Sample Medium Roast (500g)",
+      preheat_c: 200,
+      start_power: 10,
+      start_fan: 3,
+      start_drum: 5,
+      auto_apply: true,
+      rules: [
+        { trigger_c: 150, power: 7, fan: 4, drum: null, note: "Yellowing transition" },
+        { trigger_c: 180, power: 5, fan: 6, drum: null, note: "Mid-Maillard ramp" },
+        { trigger_c: 196, power: 3, fan: 8, drum: null, note: "First Crack zone" },
+      ],
+    },
+  ];
 
   const state = {
     unit: savedUnit,
@@ -21,6 +47,13 @@
     customAlertTriggered: false,
     autoSpeakTimer: null,
     announceToggle: false,
+    audioCtx: null,
+    plans: [],
+    editingPlan: null,
+    armedPlan: null,
+    firedRuleIndices: new Set(),
+    pendingGuidedRule: null,
+    startAppliedForRoast: false,
   };
 
   const el = {
@@ -37,11 +70,17 @@
     valDrum: document.getElementById("val-drum"),
     preheatUnitLabel: document.getElementById("preheat-unit-label"),
     btnPrs: document.getElementById("btn-prs"),
+    btnOpenPlan: document.getElementById("btn-open-plan"),
+    btnOpenSettings: document.getElementById("btn-open-settings"),
     btnSpeakStatus: document.getElementById("btn-speak-status"),
     btnAnnounceBean: document.getElementById("btn-announce-bean"),
     btnAnnounceOuter: document.getElementById("btn-announce-outer"),
     btnUnitToggle: document.getElementById("btn-unit-toggle"),
     btnEmergencyCool: document.getElementById("btn-emergency-cool"),
+    activePlanBanner: document.getElementById("active-plan-banner"),
+    activePlanSummary: document.getElementById("active-plan-summary"),
+    btnApplyGuidedStep: document.getElementById("btn-apply-guided-step"),
+    btnDisarmPlan: document.getElementById("btn-disarm-plan"),
     btnPreheatDown: document.getElementById("btn-preheat-down"),
     btnPreheatUp: document.getElementById("btn-preheat-up"),
     inputPreheat: document.getElementById("input-preheat"),
@@ -62,6 +101,7 @@
     btnAutospeakDown: document.getElementById("btn-autospeak-down"),
     selectVerbosity: document.getElementById("select-verbosity"),
     btnAudioChimes: document.getElementById("btn-audio-chimes"),
+    btnTestChime: document.getElementById("btn-test-chime"),
     inputTempAlert: document.getElementById("input-temp-alert"),
     alertUnitLabel: document.getElementById("alert-unit-label"),
     btnResetSim: document.getElementById("btn-reset-sim"),
@@ -70,7 +110,84 @@
     btnUseSimulator: document.getElementById("btn-use-simulator"),
     btnUsbCheck: document.getElementById("btn-usb-check"),
     lanUrlsList: document.getElementById("lan-urls-list"),
+    dialogRoastPlan: document.getElementById("dialog-roast-plan"),
+    btnClosePlanTop: document.getElementById("btn-close-plan-top"),
+    btnClosePlan: document.getElementById("btn-close-plan"),
+    selectSavedPlan: document.getElementById("select-saved-plan"),
+    btnLoadPlan: document.getElementById("btn-load-plan"),
+    btnDeletePlan: document.getElementById("btn-delete-plan"),
+    planName: document.getElementById("plan-name"),
+    planPreheatUnit: document.getElementById("plan-preheat-unit"),
+    planPreheat: document.getElementById("plan-preheat"),
+    planStartPower: document.getElementById("plan-start-power"),
+    planStartFan: document.getElementById("plan-start-fan"),
+    planStartDrum: document.getElementById("plan-start-drum"),
+    btnPlanAutoApply: document.getElementById("btn-plan-auto-apply"),
+    ruleTempUnit: document.getElementById("rule-temp-unit"),
+    ruleTemp: document.getElementById("rule-temp"),
+    rulePower: document.getElementById("rule-power"),
+    ruleFan: document.getElementById("rule-fan"),
+    ruleDrum: document.getElementById("rule-drum"),
+    ruleNote: document.getElementById("rule-note"),
+    btnAddRule: document.getElementById("btn-add-rule"),
+    planRulesList: document.getElementById("plan-rules-list"),
+    btnSavePlan: document.getElementById("btn-save-plan"),
+    btnArmPlan: document.getElementById("btn-arm-plan"),
+    dialogSettings: document.getElementById("dialog-settings"),
+    btnCloseSettingsTop: document.getElementById("btn-close-settings-top"),
+    btnCloseSettings: document.getElementById("btn-close-settings"),
   };
+
+  function ensureAudioContext() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!state.audioCtx) {
+      state.audioCtx = new AudioCtx();
+    }
+    if (state.audioCtx.state === "suspended") {
+      state.audioCtx.resume().catch(() => {});
+    }
+    return state.audioCtx;
+  }
+
+  document.addEventListener("pointerdown", ensureAudioContext, { passive: true });
+  document.addEventListener("keydown", ensureAudioContext, { passive: true });
+
+  function playChime(type) {
+    if (!state.audioChimesEnabled) return;
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    const schedule = () => {
+      const now = ctx.currentTime;
+      let notes;
+      if (type === "alert") {
+        notes = [784, 988, 784, 988];
+      } else if (type === "step") {
+        notes = [587.33, 783.99];
+      } else {
+        notes = [523.25, 659.25, 783.99];
+      }
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.25, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.24);
+      });
+    };
+
+    if (ctx.state === "suspended") {
+      ctx.resume().then(schedule).catch(() => {});
+    } else {
+      schedule();
+    }
+  }
 
   function applyUnitUI() {
     const isC = state.unit === "C";
@@ -78,10 +195,10 @@
     el.btnUnitToggle.textContent = isC ? "Celsius (°C)" : "Fahrenheit (°F)";
     el.alertUnitLabel.textContent = isC ? "°C" : "°F";
     el.preheatUnitLabel.textContent = isC ? "°C" : "°F";
+    el.planPreheatUnit.textContent = isC ? "°C" : "°F";
+    el.ruleTempUnit.textContent = isC ? "°C" : "°F";
     el.inputTempAlert.placeholder = isC ? "e.g. 196" : "e.g. 385";
   }
-
-  applyUnitUI();
 
   function applySelfVoiceUI() {
     el.btnSelfVoice.setAttribute("aria-checked", String(state.selfVoiceEnabled));
@@ -96,6 +213,8 @@
       ? "Audio Chimes: On"
       : "Audio Chimes: Off";
   }
+
+  applyUnitUI();
 
   try {
     state.selfVoiceEnabled = window.localStorage.getItem(SELF_VOICE_STORAGE_KEY) === "true";
@@ -129,7 +248,13 @@
     state.audioChimesEnabled = !state.audioChimesEnabled;
     applyAudioChimesUI();
     const msg = state.audioChimesEnabled ? "Audio chimes turned on." : "Audio chimes turned off.";
+    if (state.audioChimesEnabled) playChime("ready");
     deliverMessage(msg, false, true);
+  });
+
+  el.btnTestChime.addEventListener("click", () => {
+    playChime("alert");
+    deliverMessage("Test chime played.", false, true);
   });
 
   function formatTimer(seconds) {
@@ -149,7 +274,6 @@
 
   function announce(text, assertive) {
     const target = assertive ? el.alertAnnouncer : el.liveAnnouncer;
-    // Alternate trailing zero-width space so VoiceOver speaks repeated identical announcements
     state.announceToggle = !state.announceToggle;
     const payload = state.announceToggle ? text : `${text}\u200B`;
     target.textContent = "";
@@ -182,30 +306,6 @@
     }
   }
 
-  function playChime(type) {
-    if (!state.audioChimesEnabled) return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    try {
-      const ctx = new AudioCtx();
-      const notes = type === "alert" ? [660, 880, 660] : [523.25, 659.25];
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.18);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.14);
-        osc.stop(ctx.currentTime + idx * 0.14 + 0.2);
-      });
-    } catch (_err) {
-      // Ignore audio context restrictions before user interaction
-    }
-  }
-
   function buildStatusSpeech(d) {
     const bean = state.unit === "F"
       ? `${Math.round(d.bean_temp_f)} degrees Fahrenheit`
@@ -228,12 +328,12 @@
   }
 
   function prsButtonText(stage) {
-    if (stage === "OFF") return "PRS / Next Stage: Start Preheat (N)";
+    if (stage === "OFF") return "Start Roast / Preheat (N)";
     if (stage === "PREHEATING" || stage === "CHARGE_READY") {
-      return "PRS / Next Stage: Charge Beans & Start Roast (N)";
+      return "Charge Beans & Start Roast (N)";
     }
-    if (stage === "ROASTING") return "PRS / Next Stage: Drop Beans & Cool (N)";
-    return "PRS / Next Stage: Stop Cooling (N)";
+    if (stage === "ROASTING") return "Drop Beans & Cool (N)";
+    return "Stop Cooling (N)";
   }
 
   function syncSpinbutton(inputEl, val, min, max, valueText) {
@@ -245,6 +345,329 @@
       inputEl.value = String(val);
     }
   }
+
+  // --- Custom Roast Plan Management ---
+  function loadPlansFromStorage() {
+    try {
+      const raw = window.localStorage.getItem(PLANS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          state.plans = parsed;
+          return;
+        }
+      }
+    } catch (_err) {
+      // Ignore storage errors
+    }
+    state.plans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
+  }
+
+  function savePlansToStorage() {
+    try {
+      window.localStorage.setItem(PLANS_STORAGE_KEY, JSON.stringify(state.plans));
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  function renderSavedPlansSelect() {
+    el.selectSavedPlan.innerHTML = "";
+    state.plans.forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = p.name;
+      el.selectSavedPlan.appendChild(opt);
+    });
+    if (state.editingPlan) {
+      el.selectSavedPlan.value = state.editingPlan.id;
+    }
+  }
+
+  function describeRule(rule) {
+    const tText = state.unit === "F"
+      ? `${Math.round(cToF(rule.trigger_c))} °F`
+      : `${Math.round(rule.trigger_c)} °C`;
+    const parts = [];
+    if (rule.power !== null && rule.power !== undefined) parts.push(`Power P${rule.power}`);
+    if (rule.fan !== null && rule.fan !== undefined) parts.push(`Fan F${rule.fan}`);
+    if (rule.drum !== null && rule.drum !== undefined) parts.push(`Drum D${rule.drum}`);
+    const actionText = parts.length > 0 ? parts.join(", ") : "Announce only";
+    return `At ${tText}: ${actionText}${rule.note ? ` (${rule.note})` : ""}`;
+  }
+
+  function renderEditingPlan() {
+    const plan = state.editingPlan;
+    if (!plan) return;
+    el.planName.value = plan.name;
+    el.planPreheat.value = String(
+      state.unit === "F" ? Math.round(cToF(plan.preheat_c)) : Math.round(plan.preheat_c)
+    );
+    el.planStartPower.value = String(plan.start_power);
+    el.planStartFan.value = String(plan.start_fan);
+    el.planStartDrum.value = String(plan.start_drum);
+    el.btnPlanAutoApply.setAttribute("aria-checked", String(Boolean(plan.auto_apply)));
+    el.btnPlanAutoApply.textContent = plan.auto_apply
+      ? "Auto-Apply Steps: On"
+      : "Auto-Apply Steps: Off (Guided Prompts Only)";
+
+    plan.rules.sort((a, b) => a.trigger_c - b.trigger_c);
+    el.planRulesList.innerHTML = "";
+    if (plan.rules.length === 0) {
+      el.planRulesList.innerHTML = "<li>No temperature steps added yet.</li>";
+      return;
+    }
+    plan.rules.forEach((rule, idx) => {
+      const li = document.createElement("li");
+      li.className = "inline-field";
+      const span = document.createElement("span");
+      span.textContent = describeRule(rule);
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "btn btn-secondary";
+      rm.textContent = "Remove";
+      rm.setAttribute("aria-label", `Remove step ${describeRule(rule)}`);
+      rm.addEventListener("click", () => {
+        plan.rules.splice(idx, 1);
+        renderEditingPlan();
+        announce("Removed step from plan.", false);
+      });
+      li.appendChild(span);
+      li.appendChild(rm);
+      el.planRulesList.appendChild(li);
+    });
+  }
+
+  function syncEditingPlanInputs() {
+    const plan = state.editingPlan;
+    if (!plan) return;
+    plan.name = (el.planName.value || "My Custom Roast").trim();
+    const rawPre = parseFloat(el.planPreheat.value);
+    if (!Number.isNaN(rawPre)) {
+      plan.preheat_c = Math.max(150, Math.min(250, state.unit === "F" ? fToC(rawPre) : rawPre));
+    }
+    const sp = parseInt(el.planStartPower.value, 10);
+    if (!Number.isNaN(sp)) plan.start_power = Math.max(0, Math.min(14, sp));
+    const sf = parseInt(el.planStartFan.value, 10);
+    if (!Number.isNaN(sf)) plan.start_fan = Math.max(1, Math.min(12, sf));
+    const sd = parseInt(el.planStartDrum.value, 10);
+    if (!Number.isNaN(sd)) plan.start_drum = Math.max(1, Math.min(9, sd));
+  }
+
+  function updateArmedPlanBanner() {
+    if (!state.armedPlan) {
+      el.activePlanBanner.hidden = true;
+      el.btnApplyGuidedStep.hidden = true;
+      return;
+    }
+    el.activePlanBanner.hidden = false;
+    const modeText = state.armedPlan.auto_apply ? "Auto-Apply" : "Guided";
+    const nextIdx = state.armedPlan.rules.findIndex((_, i) => !state.firedRuleIndices.has(i));
+    const nextText = nextIdx >= 0
+      ? `Next: ${describeRule(state.armedPlan.rules[nextIdx])}`
+      : "All planned temperature steps completed.";
+    el.activePlanSummary.textContent = `Armed Plan (${modeText}): ${state.armedPlan.name} — ${nextText}`;
+    el.btnApplyGuidedStep.hidden = !state.pendingGuidedRule;
+  }
+
+  async function applyRuleSettings(rule) {
+    if (rule.power !== null && rule.power !== undefined) {
+      await sendControl("set_power", rule.power, false);
+    }
+    if (rule.fan !== null && rule.fan !== undefined) {
+      await sendControl("set_fan", rule.fan, false);
+    }
+    if (rule.drum !== null && rule.drum !== undefined) {
+      await sendControl("set_drum", rule.drum, false);
+    }
+  }
+
+  async function evaluateArmedPlan(d) {
+    const plan = state.armedPlan;
+    if (!plan) return;
+
+    if (d.stage === "ROASTING" && !state.startAppliedForRoast) {
+      state.startAppliedForRoast = true;
+      await sendControl("set_power", plan.start_power, false);
+      await sendControl("set_fan", plan.start_fan, false);
+      await sendControl("set_drum", plan.start_drum, false);
+      playChime("step");
+      deliverMessage(
+        `Applied starting plan settings: Power ${plan.start_power}, Fan ${plan.start_fan}, Drum ${plan.start_drum}.`,
+        false,
+        true
+      );
+    }
+
+    if (d.stage !== "ROASTING") return;
+
+    // Turning-point guard: wait at least 60s into roast and require positive RoR
+    if (d.elapsed_seconds < 60 || d.ror_c_per_min <= 0) return;
+
+    for (let i = 0; i < plan.rules.length; i += 1) {
+      if (state.firedRuleIndices.has(i)) continue;
+      const rule = plan.rules[i];
+      if (d.bean_temp_c >= rule.trigger_c) {
+        state.firedRuleIndices.add(i);
+        const desc = describeRule(rule);
+        if (plan.auto_apply) {
+          await applyRuleSettings(rule);
+          playChime("step");
+          deliverMessage(`Roast plan step applied. ${desc}`, true, true);
+        } else {
+          state.pendingGuidedRule = rule;
+          playChime("step");
+          deliverMessage(`Recommended roast step: ${desc}. Press Apply Recommended Step to run.`, true, true);
+        }
+        updateArmedPlanBanner();
+        break;
+      }
+    }
+  }
+
+  loadPlansFromStorage();
+  state.editingPlan = JSON.parse(JSON.stringify(state.plans[0]));
+  renderSavedPlansSelect();
+  renderEditingPlan();
+
+  el.btnOpenPlan.addEventListener("click", () => {
+    renderSavedPlansSelect();
+    renderEditingPlan();
+    el.dialogRoastPlan.showModal();
+  });
+
+  function closePlanDialog() {
+    el.dialogRoastPlan.close();
+    el.btnOpenPlan.focus();
+  }
+  el.btnClosePlanTop.addEventListener("click", closePlanDialog);
+  el.btnClosePlan.addEventListener("click", closePlanDialog);
+
+  el.btnPlanAutoApply.addEventListener("click", () => {
+    if (!state.editingPlan) return;
+    state.editingPlan.auto_apply = !state.editingPlan.auto_apply;
+    renderEditingPlan();
+    announce(
+      state.editingPlan.auto_apply
+        ? "Auto-apply plan steps turned on."
+        : "Auto-apply turned off. Guided prompts only.",
+      false
+    );
+  });
+
+  el.btnLoadPlan.addEventListener("click", () => {
+    const found = state.plans.find((p) => p.id === el.selectSavedPlan.value);
+    if (!found) return;
+    state.editingPlan = JSON.parse(JSON.stringify(found));
+    renderEditingPlan();
+    announce(`Loaded plan ${found.name}.`, false);
+  });
+
+  el.btnDeletePlan.addEventListener("click", () => {
+    if (state.plans.length <= 1) {
+      announce("At least one saved plan must remain.", false);
+      return;
+    }
+    const id = el.selectSavedPlan.value;
+    state.plans = state.plans.filter((p) => p.id !== id);
+    savePlansToStorage();
+    state.editingPlan = JSON.parse(JSON.stringify(state.plans[0]));
+    renderSavedPlansSelect();
+    renderEditingPlan();
+    announce("Deleted selected roast plan.", false);
+  });
+
+  el.btnAddRule.addEventListener("click", () => {
+    if (!state.editingPlan) return;
+    const rawTemp = parseFloat(el.ruleTemp.value);
+    if (Number.isNaN(rawTemp)) {
+      announce("Enter a Bean Temp trigger value first.", true);
+      el.ruleTemp.focus();
+      return;
+    }
+    const triggerC = state.unit === "F" ? fToC(rawTemp) : rawTemp;
+    const pVal = el.rulePower.value.trim() === "" ? null : Math.max(0, Math.min(14, parseInt(el.rulePower.value, 10)));
+    const fVal = el.ruleFan.value.trim() === "" ? null : Math.max(1, Math.min(12, parseInt(el.ruleFan.value, 10)));
+    const dVal = el.ruleDrum.value.trim() === "" ? null : Math.max(1, Math.min(9, parseInt(el.ruleDrum.value, 10)));
+    const note = el.ruleNote.value.trim();
+
+    state.editingPlan.rules.push({
+      trigger_c: Number(triggerC.toFixed(1)),
+      power: Number.isNaN(pVal) ? null : pVal,
+      fan: Number.isNaN(fVal) ? null : fVal,
+      drum: Number.isNaN(dVal) ? null : dVal,
+      note,
+    });
+    el.ruleTemp.value = "";
+    el.rulePower.value = "";
+    el.ruleFan.value = "";
+    el.ruleDrum.value = "";
+    el.ruleNote.value = "";
+    renderEditingPlan();
+    announce("Added step to roast plan.", false);
+  });
+
+  el.btnSavePlan.addEventListener("click", () => {
+    syncEditingPlanInputs();
+    const existingIdx = state.plans.findIndex((p) => p.name.toLowerCase() === state.editingPlan.name.toLowerCase());
+    if (existingIdx >= 0) {
+      state.editingPlan.id = state.plans[existingIdx].id;
+      state.plans[existingIdx] = JSON.parse(JSON.stringify(state.editingPlan));
+    } else {
+      state.editingPlan.id = `plan-${Date.now()}`;
+      state.plans.push(JSON.parse(JSON.stringify(state.editingPlan)));
+    }
+    savePlansToStorage();
+    renderSavedPlansSelect();
+    announce(`Saved roast plan ${state.editingPlan.name}.`, false);
+  });
+
+  el.btnArmPlan.addEventListener("click", async () => {
+    syncEditingPlanInputs();
+    state.armedPlan = JSON.parse(JSON.stringify(state.editingPlan));
+    state.firedRuleIndices = new Set();
+    state.pendingGuidedRule = null;
+    state.startAppliedForRoast = false;
+    await sendControl("set_preheat", state.armedPlan.preheat_c, false);
+    updateArmedPlanBanner();
+    closePlanDialog();
+    playChime("ready");
+    deliverMessage(
+      `Armed roast plan ${state.armedPlan.name}. Preheat target updated.`,
+      false,
+      true
+    );
+  });
+
+  el.btnApplyGuidedStep.addEventListener("click", async () => {
+    if (!state.pendingGuidedRule) return;
+    const rule = state.pendingGuidedRule;
+    state.pendingGuidedRule = null;
+    await applyRuleSettings(rule);
+    updateArmedPlanBanner();
+    deliverMessage(`Applied step: ${describeRule(rule)}`, false, true);
+  });
+
+  el.btnDisarmPlan.addEventListener("click", () => {
+    state.armedPlan = null;
+    state.firedRuleIndices = new Set();
+    state.pendingGuidedRule = null;
+    state.startAppliedForRoast = false;
+    updateArmedPlanBanner();
+    deliverMessage("Roast plan disarmed.", false, true);
+  });
+
+  // --- Settings Dialog ---
+  el.btnOpenSettings.addEventListener("click", () => {
+    el.dialogSettings.showModal();
+  });
+
+  function closeSettingsDialog() {
+    el.dialogSettings.close();
+    el.btnOpenSettings.focus();
+  }
+  el.btnCloseSettingsTop.addEventListener("click", closeSettingsDialog);
+  el.btnCloseSettings.addEventListener("click", closeSettingsDialog);
 
   function renderState(d) {
     state.latest = d;
@@ -299,6 +722,8 @@
       deliverMessage(msg, true, true);
     }
     state.lastStage = d.stage;
+
+    evaluateArmedPlan(d);
 
     const threshold = parseFloat(el.inputTempAlert.value);
     if (!Number.isNaN(threshold) && d.stage === "ROASTING") {
@@ -444,6 +869,8 @@
     }
     state.customAlertTriggered = false;
     applyUnitUI();
+    renderEditingPlan();
+    updateArmedPlanBanner();
     if (state.latest) {
       renderState(state.latest);
     }
@@ -470,7 +897,7 @@
   wireSpinbutton(
     el.inputPreheat,
     (val) => {
-      const targetC = state.unit === "F" ? (val - 32) * (5 / 9) : val;
+      const targetC = state.unit === "F" ? fToC(val) : val;
       sendControl("set_preheat", targetC, false);
     },
     () => stepPreheat(5),
@@ -530,6 +957,10 @@
 
   el.btnResetSim.addEventListener("click", () => {
     state.customAlertTriggered = false;
+    state.firedRuleIndices = new Set();
+    state.pendingGuidedRule = null;
+    state.startAppliedForRoast = false;
+    updateArmedPlanBanner();
     sendControl("reset", null, false);
   });
 
@@ -631,6 +1062,7 @@
   wireSpinbutton(el.inputAutospeak, setAutoSpeakInterval, stepAutoSpeakUp, stepAutoSpeakDown);
 
   document.addEventListener("keydown", (e) => {
+    if (document.querySelector("dialog[open]")) return;
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
@@ -682,6 +1114,16 @@
       e.preventDefault();
       sendControl("mark_event", "Second Crack", true);
     }
+  });
+
+  // Focus Start Roast button immediately on load (and fallback for WebView2)
+  window.addEventListener("DOMContentLoaded", () => {
+    el.btnPrs.focus();
+    window.setTimeout(() => {
+      if (!document.querySelector("dialog[open]") && document.activeElement === document.body) {
+        el.btnPrs.focus();
+      }
+    }, 150);
   });
 
   fetchState();

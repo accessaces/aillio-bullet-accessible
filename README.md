@@ -1,6 +1,6 @@
 # Aillio Bullet R1 / R2 Accessible Controller
 
-A screen-reader-first standalone desktop and mobile-ready controller for the **Aillio Bullet R1** and **Bullet R2 / R2 Pro** coffee roasters, built for **VoiceOver** (macOS / iOS), **NVDA / JAWS** (Windows), and **TalkBack** (Android).
+A screen-reader-first standalone desktop and mobile-ready controller for the **Aillio Bullet R1** and **Bullet R2 / R2 Pro** coffee roasters, built for **NVDA / JAWS** (Windows), **VoiceOver** (macOS / iOS), and **TalkBack** (Android).
 
 It connects directly to a real Bullet over **USB-C** (using the open-source Artisan USB protocol) and automatically falls back to a built-in **Simulator Mode** when no roaster is attached so anyone can test it safely.
 
@@ -18,33 +18,74 @@ Grab the latest pre-built app from the **[Releases page](https://github.com/acce
 
 ---
 
-## Accessibility Highlights
+## Key Features & Accessibility Highlights
 
-- **Standalone Desktop Window (`desktop_app.py`):** Runs in a native OS window (`pywebview` using Edge WebView2 on Windows and Safari WKWebView on macOS) with full screen reader support—no browser tabs or address bar in the way—while still serving over your local Wi-Fi on port `8765` so you can also open it on an iPhone or iPad.
-- **Celsius (°C) by Default + Real `role="switch"` Toggles:** Switch cleanly between Celsius and Fahrenheit, App Built-In Voice (Off by default so it never talks over your screen reader), and Audio Chimes.
-- **Spinbutton Steppers (`Up -> Edit Box -> Down`):** Every numeric control (`Preheat Target`, `Power`, `Fan`, `Drum Speed`, `Auto-Announce Interval`) uses `role="spinbutton"` with real values instead of percentages.
-- **Adjustable Auto-Announce Interval:** Set automatic state announcements anywhere from every **10 seconds** up to every **2 minutes** (120 seconds), or `0` for manual only.
-- **Section & Subsection Headings:** Structured `<h2>` / `<h3>` headings for quick rotor/heading navigation.
+- **Standalone Desktop Window (`desktop_app.py`):** Runs in a native OS window (`pywebview` using Edge WebView2 on Windows and Safari WKWebView on macOS) with `role="application"` Focus Mode so NVDA/JAWS don't dump the entire page on launch or Tab—while still serving over your local Wi-Fi on port `8765` for iPhone/Android access.
+- **Auto-Focused Start Roast at Top:** Opens directly on **`Start Roast / Preheat (N)`** and announces simulator/USB readiness cleanly.
+- **Guided Phase-by-Phase Roast Plan Wizard (`Custom Roast Plan`):**
+  - **Step 1:** Choose **`Run Plan Automatically`** (On = changes Power/Fan/Drum automatically; Off = chimes and prompts before each step) and review or edit **Preheat Target (`150–250 °C` / `300–480 °F`)**, **Starting Power**, **Starting Fan**, and **Starting Drum Speed**.
+  - **Temperature Phases:** Step through each phase (e.g., *Yellowing*, *Mid-Maillard*, *First Crack*)—press **`Space`** on **`Keep & Move to Next Step`** or **`Tab`** to edit. Includes a **Turning-Point Guard** so temperature triggers wait until after the initial charge drop (`60s+` and rising RoR).
+  - **Final Step:** Name the plan, add another step, **`Save Plan`** (returns straight to `Start Roast`), or **`Arm Plan (Alt+A)`** (arms the plan, updates Preheat, and returns to `Start Roast`). Press **`Alt + B`** anytime to go Back.
+- **Separate `Saved Roast Plans` Dialog:** Quickly preview, arm, edit, or delete saved roast plans.
+- **Dedicated `Settings` Dialog:**
+  - **`Celsius (°C)` / `Fahrenheit (°F)`** switch (`°C` by default).
+  - **`App Built-In Voice: Off / On`** switch (Off by default so it never talks over your screen reader).
+  - **`Wizard Help Text: On / Off`** switch (On by default; turn off once you know the workflow).
+  - **`Audio Chimes: On / Off`** switch + **`Test Chime`** button.
+  - **Auto-Announce Interval (`0` = off, `10–120` sec)** spinbutton (`Up +10s` / Edit / `Down -10s`).
+  - **Status Readout Detail** (`Short` or `Detailed`) and **Custom Bean Temp Alert**.
+- **Accessible Spinbuttons:** Numeric inputs support **`ArrowUp` / `ArrowDown`**, **`Home` / `End`**, direct typing (auto-selected on focus), and automatic range clamping.
+
+---
+
+## Quick How-To
+
+### 1. Test in Simulator Mode (No Roaster Needed)
+1. Launch `BulletR2Accessible` (focus lands on **`Start Roast / Preheat (N)`**).
+2. Press **`Space`** or **`N`** to start Preheating—watch/hear it climb to your target and chime when **Ready to Charge Beans**.
+3. Press **`N`** again to charge beans and start the roast timer, use **`Q`/`A`** (Power), **`W`/`S`** (Fan), **`E`/`D`** (Drum), **`B`** (Bean Temp), **`O`** (Outer/Drum Temp), **`C`** (Current Status), **`1`/`2`/`3`** (Milestones), and **`Shift + X`** (Emergency Cool).
+
+### 2. Customize & Arm a Roast Plan
+1. From **`Start Roast`**, press **`Tab`** once to **`Custom Roast Plan`** and press **`Space`**.
+2. Toggle **`Run Plan Automatically`** if desired, **`Tab`** to **`Keep Preheat & Move to Next Step`**, and press **`Space`** through each phase (or **`Tab`** into any field to edit).
+3. On the final step, enter a **Plan Name** and press **`Alt + A`** to Arm (or **`Save Plan`**) and return straight to **`Start Roast`**.
+
+### 3. Connect a Real Bullet Over USB-C
+See [USB_SETUP_GUIDE.md](USB_SETUP_GUIDE.md) for full instructions (closing **RoasTime** first, running `python usb_doctor.py`, and Windows **Zadig** WinUSB setup if needed).
 
 ---
 
 ## Keyboard Shortcuts
 
-- `N`: Next Stage (PRS — Preheat, Charge, Roast, Cool)
-- `Space` (when not on a button): Next Stage
+- `N` (or `Space` when not on a button): Start Roast / Next Stage (PRS)
 - `C`: Announce Current Status
 - `B`: Announce Bean Temp
 - `O`: Announce Outer / Drum Temp (IBTS)
-- `Q`: Power Up (P0–P14 on R2, P0–P9 on R1)
+- `Q`: Power Up (`P0–P14` on R2, `P0–P9` on R1)
 - `A`: Power Down
-- `W`: Fan Up (F1–F12)
+- `W`: Fan Up (`F1–F12`)
 - `S`: Fan Down
-- `E`: Drum Speed Up (D1–D9)
+- `E`: Drum Speed Up (`D1–D9`)
 - `D`: Drum Speed Down
 - `1`: Mark Yellowing
 - `2`: Mark First Crack
 - `3`: Mark Second Crack
-- `Shift + X`: Stop / Emergency Cool (Power 0, Fan 12, Drum 9)
+- `Shift + X`: Stop / Emergency Cool (`P0`, `F12`, `D9`)
+- `Alt + B` *(inside Roast Plan Wizard)*: Back
+- `Alt + A` *(on Final Step of Roast Plan Wizard)*: Arm Plan & Start Using It
+
+---
+
+## Coffee Roasting Best Practices & Resources
+
+Read our plain-English non-visual guide: **[ROASTING_GUIDE.md](ROASTING_GUIDE.md)**
+
+- **Official Aillio Manuals & Docs:** [aillio.com](https://www.aillio.com) | [docs.aillio.com](https://docs.aillio.com)
+- **Aillio Roast.World & Community:** [roast.world](https://roast.world) | [community.roast.world](https://community.roast.world)
+- **Sweet Maria's Coffee Library (Home Roasting Guides):** [library.sweetmarias.com](https://library.sweetmarias.com)
+- **Home-Barista Roasting Forum:** [home-barista.com/roasting](https://www.home-barista.com/roasting/)
+- **Reddit Roasting Community:** [reddit.com/r/roasting](https://www.reddit.com/r/roasting/)
+- **Artisan Roaster Scope (Open-Source USB Reference):** [artisan-scope.org](https://artisan-scope.org) | [GitHub](https://github.com/artisan-roaster-scope/artisan)
 
 ---
 
@@ -67,6 +108,7 @@ Grab the latest pre-built app from the **[Releases page](https://github.com/acce
 - `ble_inspector.py` — Optional Bluetooth LE GATT scanner (`pip install bleak`)
 - `web/index.html`, `web/styles.css`, `web/app.js`, `web/manifest.json` — Accessible UI
 - `share/bullet-r2-accessible-prototype.html` — Single-file offline simulator for quick browser sharing
+- `ROASTING_GUIDE.md` — Non-visual coffee roasting best practices & external resources
 - `USB_SETUP_GUIDE.md` — Step-by-step USB driver setup (Windows Zadig, macOS, Linux/Raspberry Pi)
 - `build-windows.ps1` / `build-macos.sh` — Local desktop build scripts
 - `mobile/` — Capacitor wrapper for Android (`.apk`) and iOS (`Xcode` project)
@@ -74,9 +116,7 @@ Grab the latest pre-built app from the **[Releases page](https://github.com/acce
 
 ---
 
-## Running from Source & USB Setup
-
-See [USB_SETUP_GUIDE.md](USB_SETUP_GUIDE.md) for full USB driver instructions (including closing **RoasTime** first and Windows **Zadig** WinUSB setup).
+## Running from Source
 
 ```bash
 # 1. Create a Python 3.12 virtual environment and install dependencies

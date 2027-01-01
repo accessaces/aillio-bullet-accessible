@@ -357,6 +357,39 @@ input[type="text"] {
   justify-content: flex-end;
 }
 
+.wizard-progress {
+  margin: 0;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.wizard-summary {
+  margin: 0 0 0.75rem 0;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.wizard-help {
+  margin: 0 0 0.75rem 0;
+  color: var(--muted);
+}
+
+.field-help {
+  margin: 0.15rem 0 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;

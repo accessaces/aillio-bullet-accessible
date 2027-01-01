@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import urllib.request
 import webbrowser
@@ -70,6 +71,7 @@ def main() -> int:
         manager.close()
         httpd.shutdown()
         httpd.server_close()
+        os._exit(0)
     return 0
 
 

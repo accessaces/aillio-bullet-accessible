@@ -9,37 +9,38 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <div role="application" aria-label="Bullet R2 Accessible">
   <!-- Dedicated screen reader live regions for confirmations and alerts -->
   <div id="live-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="alert-announcer" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
 
   <header class="top-bar">
-    <section aria-labelledby="heading-quick-actions" class="primary-actions-section">
-      <h2 id="heading-quick-actions" class="sr-only">Start Roast, Custom Plan, and Settings</h2>
-      <div class="primary-action-bar">
-        <button type="button" id="btn-prs" class="btn btn-primary btn-large" autofocus>
-          Start Roast / Preheat (N)
-        </button>
-        <button type="button" id="btn-open-plan" class="btn btn-secondary">
-          Custom Roast Plan
-        </button>
-        <button type="button" id="btn-open-settings" class="btn btn-secondary">
-          Settings
-        </button>
-        <button type="button" id="btn-speak-status" class="btn btn-secondary">
-          Current Status (C)
-        </button>
-        <button type="button" id="btn-announce-bean" class="btn btn-secondary">
-          Bean Temp (B)
-        </button>
-        <button type="button" id="btn-announce-outer" class="btn btn-secondary">
-          Outer / Drum Temp (O)
-        </button>
-        <button type="button" id="btn-emergency-cool" class="btn btn-danger">
-          Stop / Emergency Cool (Shift+X)
-        </button>
-      </div>
-    </section>
+    <div class="primary-action-bar">
+      <button type="button" id="btn-prs" class="btn btn-primary btn-large" autofocus>
+        Start Roast / Preheat (N)
+      </button>
+      <button type="button" id="btn-open-plan" class="btn btn-secondary">
+        Custom Roast Plan
+      </button>
+      <button type="button" id="btn-open-saved-plans" class="btn btn-secondary">
+        Saved Roast Plans
+      </button>
+      <button type="button" id="btn-open-settings" class="btn btn-secondary">
+        Settings
+      </button>
+      <button type="button" id="btn-speak-status" class="btn btn-secondary">
+        Current Status (C)
+      </button>
+      <button type="button" id="btn-announce-bean" class="btn btn-secondary">
+        Bean Temp (B)
+      </button>
+      <button type="button" id="btn-announce-outer" class="btn btn-secondary">
+        Outer / Drum Temp (O)
+      </button>
+      <button type="button" id="btn-emergency-cool" class="btn btn-danger">
+        Stop / Emergency Cool (Shift+X)
+      </button>
+    </div>
 
     <div class="top-bar-title">
       <h1>Bullet R2 Accessible</h1>
@@ -284,103 +285,45 @@
     </section>
   </main>
 
-  <!-- Custom Roast Plan Dialog -->
+  <!-- Custom Roast Plan Wizard Dialog -->
   <dialog id="dialog-roast-plan" class="app-dialog" aria-labelledby="dialog-plan-title">
+    <div class="sr-only dialog-live-announcer" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="dialog-header">
-      <h2 id="dialog-plan-title">Custom Roast Plan</h2>
-      <button type="button" id="btn-close-plan-top" class="btn btn-secondary">Close</button>
+      <h2 id="dialog-plan-title">Step 1: Customize Your Roast Plan</h2>
+      <p id="wizard-progress" class="wizard-progress"></p>
     </div>
 
     <div class="dialog-body">
-      <section aria-labelledby="plan-saved-heading" class="dialog-section">
-        <h3 id="plan-saved-heading">Saved Roast Plans</h3>
-        <div class="inline-field">
-          <select id="select-saved-plan" class="select-control" aria-labelledby="plan-saved-heading"></select>
-          <button type="button" id="btn-load-plan" class="btn btn-secondary">Load</button>
-          <button type="button" id="btn-delete-plan" class="btn btn-secondary">Delete</button>
-        </div>
-      </section>
+      <div id="wizard-stage"></div>
+    </div>
+  </dialog>
 
-      <section aria-labelledby="plan-start-heading" class="dialog-section">
-        <h3 id="plan-start-heading">Plan Name &amp; Starting Settings</h3>
-        <div class="dialog-grid">
-          <div class="setting-field">
-            <h4 id="label-plan-name">Plan Name</h4>
-            <input type="text" id="plan-name" aria-labelledby="label-plan-name" value="My Custom Roast">
-          </div>
-          <div class="setting-field">
-            <h4 id="label-plan-preheat">Starting Preheat (<span id="plan-preheat-unit">°C</span>)</h4>
-            <input type="text" inputmode="numeric" id="plan-preheat" aria-labelledby="label-plan-preheat" value="200">
-          </div>
-          <div class="setting-field">
-            <h4 id="label-plan-power">Starting Power (0–14)</h4>
-            <input type="text" inputmode="numeric" id="plan-start-power" aria-labelledby="label-plan-power" value="10">
-          </div>
-          <div class="setting-field">
-            <h4 id="label-plan-fan">Starting Fan (1–12)</h4>
-            <input type="text" inputmode="numeric" id="plan-start-fan" aria-labelledby="label-plan-fan" value="4">
-          </div>
-          <div class="setting-field">
-            <h4 id="label-plan-drum">Starting Drum (1–9)</h4>
-            <input type="text" inputmode="numeric" id="plan-start-drum" aria-labelledby="label-plan-drum" value="5">
-          </div>
-          <div class="setting-field">
-            <h4>Automatic Execution</h4>
-            <button type="button" id="btn-plan-auto-apply" class="btn btn-secondary" role="switch" aria-checked="true">
-              Auto-Apply Steps: On
-            </button>
-          </div>
-        </div>
-      </section>
+  <!-- Saved Roast Plans Dialog -->
+  <dialog id="dialog-saved-plans" class="app-dialog" aria-labelledby="dialog-saved-plans-title">
+    <div class="sr-only dialog-live-announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="dialog-header">
+      <h2 id="dialog-saved-plans-title">Saved Roast Plans</h2>
+    </div>
 
-      <section aria-labelledby="plan-add-rule-heading" class="dialog-section">
-        <h3 id="plan-add-rule-heading">Add Temperature Trigger Step</h3>
-        <div class="dialog-grid">
-          <div class="setting-field">
-            <h4 id="label-rule-temp">When Bean Temp Reaches (<span id="rule-temp-unit">°C</span>)</h4>
-            <input type="text" inputmode="numeric" id="rule-temp" aria-labelledby="label-rule-temp" placeholder="e.g. 150">
-          </div>
-          <div class="setting-field">
-            <h4 id="label-rule-power">Set Power (0–14, optional)</h4>
-            <input type="text" inputmode="numeric" id="rule-power" aria-labelledby="label-rule-power" placeholder="e.g. 6">
-          </div>
-          <div class="setting-field">
-            <h4 id="label-rule-fan">Set Fan (1–12, optional)</h4>
-            <input type="text" inputmode="numeric" id="rule-fan" aria-labelledby="label-rule-fan" placeholder="e.g. 3">
-          </div>
-          <div class="setting-field">
-            <h4 id="label-rule-drum">Set Drum (1–9, optional)</h4>
-            <input type="text" inputmode="numeric" id="rule-drum" aria-labelledby="label-rule-drum" placeholder="leave blank">
-          </div>
-          <div class="setting-field">
-            <h4 id="label-rule-note">Spoken Note (optional)</h4>
-            <input type="text" id="rule-note" aria-labelledby="label-rule-note" placeholder="e.g. Approaching First Crack">
-          </div>
-        </div>
-        <div class="dialog-actions">
-          <button type="button" id="btn-add-rule" class="btn btn-secondary">
-            Add Step to Plan
-          </button>
-        </div>
-      </section>
-
-      <section aria-labelledby="plan-steps-heading" class="dialog-section">
-        <h3 id="plan-steps-heading">Planned Temperature Steps</h3>
-        <ol id="plan-rules-list" class="milestone-list">
-          <li>No temperature steps added yet.</li>
-        </ol>
+    <div class="dialog-body">
+      <section aria-labelledby="saved-plans-choose-heading" class="dialog-section">
+        <h3 id="saved-plans-choose-heading">Choose a Saved Plan</h3>
+        <select id="select-saved-plan" class="select-control" aria-labelledby="saved-plans-choose-heading"></select>
+        <p id="saved-plan-preview" class="plan-summary-text"></p>
       </section>
     </div>
 
     <div class="dialog-footer">
-      <button type="button" id="btn-save-plan" class="btn btn-secondary">Save Plan</button>
-      <button type="button" id="btn-arm-plan" class="btn btn-primary">Arm Plan for This Roast</button>
-      <button type="button" id="btn-close-plan" class="btn btn-secondary">Close</button>
+      <button type="button" id="btn-arm-saved-plan" class="btn btn-primary">Arm Selected Plan for This Roast</button>
+      <button type="button" id="btn-load-plan" class="btn btn-secondary">Edit in Custom Roast Plan</button>
+      <button type="button" id="btn-delete-plan" class="btn btn-secondary">Delete Selected Plan</button>
+      <button type="button" id="btn-close-saved-plans" class="btn btn-secondary">Close</button>
     </div>
   </dialog>
 
   <!-- Settings Dialog -->
   <dialog id="dialog-settings" class="app-dialog" aria-labelledby="dialog-settings-title">
+    <div class="sr-only dialog-live-announcer" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="dialog-header">
       <h2 id="dialog-settings-title">Settings</h2>
       <button type="button" id="btn-close-settings-top" class="btn btn-secondary">Close</button>
@@ -399,6 +342,13 @@
           <h3>Built-In Voice</h3>
           <button type="button" id="btn-self-voice" class="btn btn-secondary" role="switch" aria-checked="false">
             App Built-In Voice: Off
+          </button>
+        </div>
+
+        <div class="setting-field">
+          <h3>Plan Wizard Help Text</h3>
+          <button type="button" id="btn-help-text" class="btn btn-secondary" role="switch" aria-checked="true">
+            Wizard Help Text: On
           </button>
         </div>
 
@@ -459,6 +409,7 @@
     </div>
   </dialog>
 
+  </div>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -10,8 +10,10 @@ It connects directly to a real Bullet over **USB-C** (using the open-source Arti
 
 Grab the latest pre-built app from the **[Releases page](https://github.com/accessaces/aillio-bullet-accessible/releases)**:
 
-- **Windows:** `BulletR2Accessible-Windows.exe` — double-click to open the standalone window.
+- **Windows:** `BulletR2Accessible-Windows.exe` — double-click to open the standalone window (supports live USB + Simulator).
 - **macOS:** `BulletR2Accessible-macOS.zip` — unzip and open `BulletR2Accessible.app` (on first launch, right-click > Open if macOS Gatekeeper asks).
+- **Android:** `BulletR2Accessible-Android.apk` — install directly on Android for TalkBack testing.
+- **iOS (iPhone & iPad):** `BulletR2Accessible-iOS-Xcode.zip` — open in Xcode on a Mac to install onto your iPhone/iPad (Apple requires Xcode or TestFlight signing for iOS installs), or open `bullet-r2-accessible-prototype.html` in Safari and tap **Share > Add to Home Screen**.
 - **Offline Simulator Only (any browser, zero install):** `bullet-r2-accessible-prototype.html` — open directly in Safari, Chrome, or Edge.
 
 ---
@@ -66,8 +68,9 @@ Grab the latest pre-built app from the **[Releases page](https://github.com/acce
 - `web/index.html`, `web/styles.css`, `web/app.js`, `web/manifest.json` — Accessible UI
 - `share/bullet-r2-accessible-prototype.html` — Single-file offline simulator for quick browser sharing
 - `USB_SETUP_GUIDE.md` — Step-by-step USB driver setup (Windows Zadig, macOS, Linux/Raspberry Pi)
-- `build-windows.ps1` / `build-macos.sh` — Local build scripts
-- `.github/workflows/release.yml` — Automated Windows + macOS release builder
+- `build-windows.ps1` / `build-macos.sh` — Local desktop build scripts
+- `mobile/` — Capacitor wrapper for Android (`.apk`) and iOS (`Xcode` project)
+- `.github/workflows/release.yml` — Automated Windows, macOS, Android, and iOS release builder
 
 ---
 

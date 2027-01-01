@@ -49,8 +49,56 @@ jobs:
           name: BulletR2Accessible-macOS
           path: dist/BulletR2Accessible-macOS.zip
 
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - name: Build Android APK
+        working-directory: mobile
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../BulletR2Accessible-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BulletR2Accessible-Android
+          path: mobile/BulletR2Accessible-Android.apk
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build iOS Xcode Project
+        working-directory: mobile
+        run: |
+          npm install
+          npx cap add ios
+          npx cap sync ios
+          mkdir -p ios-bundle
+          cp -R ios ios-bundle/ios
+          cp IOS_INSTALL_README.txt ios-bundle/IOS_INSTALL_README.txt
+          ditto -c -k --sequesterRsrc --keepParent ios-bundle BulletR2Accessible-iOS-Xcode.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BulletR2Accessible-iOS
+          path: mobile/BulletR2Accessible-iOS-Xcode.zip
+
   release:
-    needs: [build-windows, build-macos]
+    needs: [build-windows, build-macos, build-android, build-ios]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -64,5 +112,7 @@ jobs:
           files: |
             artifacts/BulletR2Accessible-Windows/BulletR2Accessible-Windows.exe
             artifacts/BulletR2Accessible-macOS/BulletR2Accessible-macOS.zip
+            artifacts/BulletR2Accessible-Android/BulletR2Accessible-Android.apk
+            artifacts/BulletR2Accessible-iOS/BulletR2Accessible-iOS-Xcode.zip
             share/bullet-r2-accessible-prototype.html
           generate_release_notes: true

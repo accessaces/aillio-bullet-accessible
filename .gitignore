@@ -9,3 +9,9 @@ usb_capture.json
 ble_report.json
 ble_report.txt
 .DS_Store
+mobile/node_modules/
+mobile/android/
+mobile/ios/
+mobile/ios-bundle/
+mobile/BulletR2Accessible-Android.apk
+mobile/BulletR2Accessible-iOS-Xcode.zip
